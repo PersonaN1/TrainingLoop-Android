@@ -2,6 +2,7 @@ package io.github.personan1.trainingloop.ui.navigation
 
 import androidx.compose.runtime.Stable
 import androidx.navigation.NavController
+import java.util.UUID
 
 /**
  * What screens may do to navigation. Screens take an [AppNavigator] instead of a `NavController`, so the
@@ -21,4 +22,43 @@ class AppNavigator(private val navController: NavController) {
             restoreState = true
         }
     }
+
+    // ---- Templates ----
+
+    fun openTemplate(templateId: UUID) = navController.navigate(Route.TemplatePreview(templateId.toString()))
+
+    fun newTemplate() = navController.navigate(Route.TemplateEditor())
+
+    fun editTemplate(templateId: UUID) = navController.navigate(Route.TemplateEditor(templateId.toString()))
+
+    // ---- Exercises ----
+
+    /**
+     * Opens the exercise picker. The pick comes back to the calling screen through [ExercisePickerResultEffect]
+     * with the same [requestKey].
+     */
+    fun pickExercises(mode: ExercisePickerMode, requestKey: String) =
+        navController.navigate(Route.ExercisePicker(replace = mode == ExercisePickerMode.Replace, requestKey = requestKey))
+
+    /** The picker's "Add (N)" or its tap in Replace mode: hands [exerciseIds] to the opener and closes the picker. */
+    fun finishExercisePicker(requestKey: String, exerciseIds: List<UUID>) {
+        navController.previousBackStackEntry?.savedStateHandle?.set(
+            NavResults.EXERCISE_PICKER,
+            NavResults.encode(ExercisePickerResult(requestKey, exerciseIds.map(UUID::toString))),
+        )
+        navController.popBackStack()
+    }
+
+    fun openExercise(exerciseId: UUID) = navController.navigate(Route.ExerciseDetail(exerciseId.toString()))
+
+    /** The custom exercise editor: new, edit or duplicate. Check the limit before New and Copy (SPEC D8). */
+    fun openExerciseEditor(target: ExerciseEditorTarget) = navController.navigate(target.toRoute())
+
+    /** A built-in exercise's muscles, sides and note. */
+    fun editBuiltinExercise(exerciseId: UUID) =
+        navController.navigate(Route.BuiltinExerciseEditor(exerciseId.toString()))
+
+    // ---- History ----
+
+    fun openWorkoutRecord(workoutId: UUID) = navController.navigate(Route.WorkoutRecord(workoutId.toString()))
 }

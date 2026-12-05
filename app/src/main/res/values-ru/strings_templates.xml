@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- List (iOS TemplateListView) -->
+    <string name="templates_start_free">Начать свободную тренировку</string>
+    <string name="templates_new">Новый шаблон</string>
+    <string name="templates_empty_title">Нет шаблонов</string>
+    <string name="templates_empty_message">Шаблон — план одной тренировки: упражнения, подходы и отдых.</string>
+    <string name="templates_delete_title">Удалить этот шаблон?</string>
+    <plurals name="templates_delete_selected_title">
+        <item quantity="one">Удалить %1$d шаблон?</item>
+        <item quantity="few">Удалить %1$d шаблона?</item>
+        <item quantity="many">Удалить %1$d шаблонов?</item>
+        <item quantity="other">Удалить %1$d шаблона?</item>
+    </plurals>
+    <string name="templates_delete_message">Тренировки в Истории останутся.</string>
+    <plurals name="templates_delete_message_sessions">
+        <item quantity="one">Тренировки в Истории останутся. Шаблон есть в %1$d занятии — оно останется без шаблона.</item>
+        <item quantity="few">Тренировки в Истории останутся. Шаблон есть в %1$d занятиях — они останутся без шаблона.</item>
+        <item quantity="many">Тренировки в Истории останутся. Шаблон есть в %1$d занятиях — они останутся без шаблона.</item>
+        <item quantity="other">Тренировки в Истории останутся. Шаблон есть в %1$d занятия — они останутся без шаблона.</item>
+    </plurals>
+    <string name="templates_more_count" tools:ignore="PluralsCandidate">…ещё %1$d</string>
+    <string name="templates_not_done">Ещё не выполнялась</string>
+    <string name="templates_limit_title">Достигнут предел шаблонов</string>
+    <string name="templates_limit_message" tools:ignore="PluralsCandidate">Можно хранить до %1$d шаблонов. Удалите старые, чтобы добавить новый.</string>
+    <string name="templates_start_named">Старт: %1$s</string>
+    <string name="templates_reorder_handle">Переместить %1$s</string>
+    <string name="templates_move_up">Выше</string>
+    <string name="templates_move_down">Ниже</string>
+
+    <!-- Preview (iOS TemplatePreviewView) -->
+    <string name="templates_rest">Отдых</string>
+    <string name="templates_rest_within">Отдых в круге</string>
+    <string name="templates_rest_after">Отдых после круга</string>
+    <plurals name="templates_superset_rounds">
+        <item quantity="one">Суперсет · %1$d круг</item>
+        <item quantity="few">Суперсет · %1$d круга</item>
+        <item quantity="many">Суперсет · %1$d кругов</item>
+        <item quantity="other">Суперсет · %1$d круга</item>
+    </plurals>
+    <string name="templates_more">Ещё</string>
+    <string name="templates_share">Поделиться</string>
+
+    <!-- Editor (iOS TemplateEditorView) -->
+    <string name="templates_editor_title">Тренировка</string>
+    <string name="templates_name">Название</string>
+    <string name="templates_new_workout">Новая тренировка</string>
+    <string name="templates_editor_empty">Добавьте упражнения из каталога. Подходы и отдых настраиваются у каждого.</string>
+    <string name="templates_superset">Суперсет</string>
+    <string name="templates_add_exercises">Добавить упражнения</string>
+    <string name="templates_split_superset">Разъединить</string>
+    <string name="templates_superset_options">Действия с суперсетом</string>
+    <string name="templates_replace">Заменить</string>
+    <string name="templates_remove_from_superset">Убрать из суперсета</string>
+    <string name="templates_exercise_options">Действия с упражнением</string>
+    <string name="templates_add_set">Подход</string>
+    <string name="templates_select_footer">Выберите соседние упражнения, чтобы объединить их в суперсет. Перетаскивайте, чтобы поменять порядок: между упражнениями суперсета — чтобы добавить в него, в сторону от него — чтобы убрать.</string>
+    <string name="templates_merge">Объединить в суперсет</string>
+    <string name="templates_merge_error_title">Не получается объединить</string>
+    <string name="templates_merge_error_not_contiguous">Выберите хотя бы два соседних упражнения.</string>
+    <string name="templates_merge_error_already">Эти упражнения уже составляют суперсет.</string>
+    <string name="templates_last_weight">вес в прошлый раз</string>
+    <string name="templates_side_l">Л</string>
+    <string name="templates_side_r">П</string>
+
+    <!-- Set sheet (iOS SetSheet) -->
+    <string name="templates_set_number">Подход %1$d</string>
+    <string name="templates_split_sides">Разделить на Л и П</string>
+    <string name="templates_left">Левая</string>
+    <string name="templates_right">Правая</string>
+    <string name="templates_reps">Повторы</string>
+    <string name="templates_decrease">Уменьшить: %1$s</string>
+    <string name="templates_increase">Увеличить: %1$s</string>
+    <string name="templates_weight">Вес</string>
+    <string name="templates_unit_kg">кг</string>
+    <string name="templates_unit_lb">фнт</string>
+    <string name="templates_weight_footer">Оставьте пустым — подставится вес из прошлого раза.</string>
+    <string name="templates_delete_set">Удалить подход</string>
+
+    <!-- Duration sheet (iOS DurationSheet) -->
+    <string name="templates_hours">Часы</string>
+    <string name="templates_minutes">Минуты</string>
+    <string name="templates_seconds">Секунды</string>
+    <string name="templates_wheel_hours">%1$d ч</string>
+    <string name="templates_wheel_minutes">%1$d мин</string>
+</resources>

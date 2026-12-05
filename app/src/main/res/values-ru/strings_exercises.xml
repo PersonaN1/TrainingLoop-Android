@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exercises_search">Поиск</string>
+    <string name="exercises_clear_search">Очистить</string>
+    <string name="exercises_new">Новое упражнение</string>
+
+    <string name="exercises_select_two">Выберите два упражнения</string>
+    <string name="exercises_merge">Объединить</string>
+    <string name="exercises_merge_title">Объединить упражнения?</string>
+    <string name="exercises_merge_keep">Оставить «%1$s»</string>
+    <string name="exercises_merge_counts">Тренировок с «%1$s»: %2$d, с «%3$s»: %4$d.</string>
+    <string name="exercises_merge_warning">Тренировки, шаблоны и рекорды второго перейдут в оставленное. Отменить нельзя.</string>
+    <string name="exercises_merge_problem_title">Нельзя объединить</string>
+    <string name="exercises_merge_problem_measure">«%1$s» и «%2$s» считаются по-разному: одно в повторах, другое во времени.</string>
+    <string name="exercises_merge_problem_workout">Одно из них есть в идущей тренировке. Сначала завершите её.</string>
+
+    <string name="exercises_filter">Фильтр</string>
+    <string name="exercises_filter_count">Фильтр (%1$d)</string>
+    <string name="exercises_filter_group">Группа мышц</string>
+    <string name="exercises_filter_muscle">Целевая мышца</string>
+    <string name="exercises_filter_equipment">Оборудование</string>
+    <string name="exercises_filter_any">Любая</string>
+    <string name="exercises_filter_only_custom">Только свои</string>
+    <string name="exercises_filter_only_done">Только выполненные</string>
+    <string name="exercises_filter_remove">Убрать фильтр %1$s</string>
+    <string name="exercises_no_results">Нет результатов</string>
+    <string name="exercises_no_results_hint">Проверьте написание или попробуйте изменить запрос.</string>
+    <string name="exercises_no_matching">Нет подходящих упражнений</string>
+    <string name="exercises_reset_filter">Сбросить фильтр</string>
+
+    <string name="exercises_badge_both_sides">Л+П</string>
+    <string name="exercises_badge_both_sides_spoken">Левая и правая</string>
+    <string name="exercises_badge_custom">своё</string>
+
+    <string name="exercises_picker_create">Создать упражнение</string>
+    <string name="exercises_picker_add_title">Добавить упражнения</string>
+    <string name="exercises_picker_replace_title">Заменить упражнение</string>
+    <string name="exercises_picker_add_count">Добавить (%1$d)</string>
+
+    <string name="exercises_editor_new_title">Новое упражнение</string>
+    <string name="exercises_editor_edit_title">Изменить упражнение</string>
+    <string name="exercises_editor_name">Название</string>
+    <string name="exercises_editor_name_taken">Упражнение с таким названием уже есть.</string>
+    <string name="exercises_editor_type">Тип упражнения</string>
+    <string name="exercises_editor_with_weight">С отягощением</string>
+    <string name="exercises_editor_record_header">Что записывать в подходе</string>
+    <string name="exercises_editor_locked_history">Тип не меняется: упражнение уже есть в истории. Сделайте копию, чтобы записывать его иначе.</string>
+    <string name="exercises_editor_locked_workout">Тип нельзя изменить, пока упражнение есть в идущей тренировке.</string>
+    <string name="exercises_editor_reps_in_time_hint">Подход идёт заданное время, а вы записываете, сколько повторов успели, — например, отжимания за минуту.</string>
+    <string name="exercises_editor_weight_hint">Вес можно оставить пустым — например, подтягивания без пояса.</string>
+    <string name="exercises_editor_description">Описание</string>
+    <string name="exercises_editor_primary_group">Основная группа</string>
+    <string name="exercises_editor_equipment">Оборудование</string>
+    <string name="exercises_editor_note_placeholder">Заметка — например, настройка сиденья</string>
+    <string name="exercises_editor_note">Заметка</string>
+    <string name="exercises_editor_muscles">Целевые мышцы</string>
+    <string name="exercises_editor_both_sides">Левая и правая</string>
+    <string name="exercises_editor_both_sides_hint">Включите, если вес или повторы на левой и правой стороне могут отличаться.</string>
+    <string name="exercises_editor_builtin_type_hint">Типы: на повторы, на время, повторы и время. У встроенного упражнения тип поменять нельзя.</string>
+    <!-- Подсказки (iOS Tips.swift) -->
+    <string name="exercises_tip_stats_title">Прогресс упражнения</string>
+    <string name="exercises_tip_stats_text">Нажмите на упражнение: там график, рекорды и лучший вес на повторы.</string>
+    <string name="exercises_tip_merge_title">Дубли?</string>
+    <string name="exercises_tip_merge_text">Выберите две копии одного упражнения и объедините их вместе с историей.</string>
+    <string name="exercises_tip_types_title">Три типа упражнений</string>
+    <string name="exercises_tip_types_text">Повторы — приседания. Время — планка или стульчик у стены, ▶ засекает подход. Повторы и время — отжимания за минуту: ▶ отсчитывает время, потом вы вводите повторы.</string>
+    <string name="exercises_tip_close">Закрыть</string>
+</resources>

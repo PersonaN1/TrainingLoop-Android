@@ -3,6 +3,7 @@ package io.github.personan1.trainingloop.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -13,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import io.github.personan1.trainingloop.R
 
 /**
@@ -29,7 +31,8 @@ fun SelectionBottomBar(
 ) {
     BottomAppBar(modifier = modifier) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            // BottomAppBar pads only 4dp; line the filled button up with the 16dp content margin.
+            modifier = Modifier.fillMaxWidth().padding(end = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {

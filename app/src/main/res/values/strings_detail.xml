@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The exercise screen (iOS ExerciseDetailView, ExerciseStatsParts). Texts are the iOS Localizable.xcstrings ones. -->
+<resources>
+    <string name="detail_not_done_yet">Not done yet</string>
+    <string name="detail_personal_records">Personal Records</string>
+    <string name="detail_all_records">All Records (%1$d)</string>
+    <string name="detail_best_weight_for_reps">Best Weight for Reps</string>
+    <string name="detail_workouts">Workouts</string>
+    <plurals name="detail_records">
+        <item quantity="one">%1$d record</item>
+        <item quantity="other">%1$d records</item>
+    </plurals>
+
+    <!-- About the exercise -->
+    <string name="detail_muscle_group">Muscle Group</string>
+    <string name="detail_target_muscles">Target Muscles</string>
+    <string name="detail_equipment">Equipment</string>
+    <string name="detail_exercise_type">Exercise Type</string>
+    <string name="detail_with_weight">With Weight</string>
+    <string name="detail_left_and_right">Left and Right</string>
+    <string name="detail_yes">Yes</string>
+    <string name="detail_no">No</string>
+    <string name="detail_note">Note</string>
+
+    <!-- Catalog actions (SPEC D8) -->
+    <string name="detail_duplicate_as_custom">Duplicate as Custom</string>
+    <string name="detail_delete_exercise">Delete Exercise</string>
+    <string name="detail_delete_title">Delete this exercise?</string>
+    <string name="detail_delete_archive_message">It\'s used in your history or templates, so it moves to the archive. You can restore it in Settings.</string>
+    <string name="detail_hide_from_catalog">Hide from Catalog</string>
+    <string name="detail_hidden_footer">Hidden exercises can be shown again in Settings.</string>
+
+    <!-- Record tiles (DESIGN V7) -->
+    <string name="detail_best_weight">Best Weight</string>
+    <string name="detail_est_1rm">Est. 1RM</string>
+    <string name="detail_workout_volume">Workout Volume</string>
+    <string name="detail_max_reps">Max Reps</string>
+    <string name="detail_max_time">Max Time</string>
+    <string name="detail_since">since %1$s</string>
+    <string name="detail_no_weight">no weight</string>
+    <string name="detail_tonnes">%1$s t</string>
+
+    <!-- Chart -->
+    <string name="detail_chart">Chart</string>
+    <string name="detail_period">Period</string>
+    <string name="detail_metric_weight">Weight</string>
+    <string name="detail_metric_volume">Volume</string>
+    <string name="detail_metric_total_reps">Total Reps</string>
+    <string name="detail_metric_set_volume">Set Volume</string>
+    <string name="detail_period_week">Week</string>
+    <string name="detail_period_month">Month</string>
+    <string name="detail_period_three_months">3 Months</string>
+    <string name="detail_period_year">Year</string>
+    <string name="detail_period_all">All</string>
+    <string name="detail_change_week">%1$s over a week</string>
+    <string name="detail_change_month">%1$s over a month</string>
+    <string name="detail_change_three_months">%1$s over 3 months</string>
+    <string name="detail_change_year">%1$s over a year</string>
+    <string name="detail_change_all">%1$s overall</string>
+    <string name="detail_no_workouts_in_period">No workouts in this period</string>
+    <string name="detail_more">More</string>
+
+    <!-- Estimated 1RM (DESIGN V7) -->
+    <string name="detail_estimated_1rm">Estimated 1RM</string>
+    <string name="detail_about_estimated_1rm">About Estimated 1RM</string>
+    <string name="detail_1rm_info_what">An estimate of the most weight you could lift once, made from a set of several reps.</string>
+    <string name="detail_1rm_info_formula">Epley formula: weight × (1 + reps ÷ 30). For example, 100 × 5 gives ≈ 117.</string>
+    <string name="detail_1rm_info_forecast">It\'s a forecast, not a lifted weight, so it never counts as a record.</string>
+    <string name="detail_1rm_info_limit">Sets of more than 12 reps aren\'t counted. A real single is under 1 rep in Best Weight for Reps.</string>
+</resources>

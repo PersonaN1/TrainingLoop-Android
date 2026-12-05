@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Workouts tab: template list, preview, editor and its sheets. Texts are the iOS Localizable.xcstrings ones. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- List (iOS TemplateListView) -->
+    <string name="templates_start_free">Start Free Workout</string>
+    <string name="templates_new">New Template</string>
+    <string name="templates_empty_title">No Templates</string>
+    <string name="templates_empty_message">A template is a plan of one workout: exercises, sets and rest.</string>
+    <string name="templates_delete_title">Delete this template?</string>
+    <plurals name="templates_delete_selected_title">
+        <item quantity="one">Delete %1$d template?</item>
+        <item quantity="other">Delete %1$d templates?</item>
+    </plurals>
+    <string name="templates_delete_message">Workouts in History stay.</string>
+    <plurals name="templates_delete_message_sessions">
+        <item quantity="one">Workouts in History stay. The template is in %1$d session — it will stay without a template.</item>
+        <item quantity="other">Workouts in History stay. The template is in %1$d sessions — they will stay without a template.</item>
+    </plurals>
+    <string name="templates_more_count" tools:ignore="PluralsCandidate">…%1$d more</string>
+    <string name="templates_not_done">Not done yet</string>
+    <string name="templates_limit_title">Template limit reached</string>
+    <string name="templates_limit_message" tools:ignore="PluralsCandidate">You can keep up to %1$d templates. Delete old ones to add a new one.</string>
+    <string name="templates_start_named">Start %1$s</string>
+    <string name="templates_reorder_handle">Reorder %1$s</string>
+    <string name="templates_move_up">Move up</string>
+    <string name="templates_move_down">Move down</string>
+
+    <!-- Preview (iOS TemplatePreviewView) -->
+    <string name="templates_rest">Rest</string>
+    <string name="templates_rest_within">Rest Within Round</string>
+    <string name="templates_rest_after">Rest After Round</string>
+    <plurals name="templates_superset_rounds">
+        <item quantity="one">Superset · %1$d round</item>
+        <item quantity="other">Superset · %1$d rounds</item>
+    </plurals>
+    <string name="templates_more">More</string>
+    <string name="templates_share">Share</string>
+
+    <!-- Editor (iOS TemplateEditorView) -->
+    <string name="templates_editor_title">Workout</string>
+    <string name="templates_name">Name</string>
+    <string name="templates_new_workout">New Workout</string>
+    <string name="templates_editor_empty">Add exercises from the catalog. Sets and rest can be changed for each one.</string>
+    <string name="templates_superset">Superset</string>
+    <string name="templates_add_exercises">Add Exercises</string>
+    <string name="templates_split_superset">Split Superset</string>
+    <string name="templates_superset_options">Superset Options</string>
+    <string name="templates_replace">Replace</string>
+    <string name="templates_remove_from_superset">Remove from Superset</string>
+    <string name="templates_exercise_options">Exercise Options</string>
+    <string name="templates_add_set">Add Set</string>
+    <string name="templates_select_footer">Select neighbouring exercises to merge them into a superset. Drag to reorder; drop an exercise between two of a superset to add it there, or away from it to take it out.</string>
+    <string name="templates_merge">Merge into Superset</string>
+    <string name="templates_merge_error_title">Can\'t merge these exercises</string>
+    <string name="templates_merge_error_not_contiguous">Select at least two neighbouring exercises.</string>
+    <string name="templates_merge_error_already">These exercises already form a superset.</string>
+    <string name="templates_last_weight">last time\'s weight</string>
+    <string name="templates_side_l">L</string>
+    <string name="templates_side_r">R</string>
+
+    <!-- Set sheet (iOS SetSheet) -->
+    <string name="templates_set_number">Set %1$d</string>
+    <string name="templates_split_sides">Split into L and R</string>
+    <string name="templates_left">Left</string>
+    <string name="templates_right">Right</string>
+    <string name="templates_reps">Reps</string>
+    <string name="templates_decrease">Decrease %1$s</string>
+    <string name="templates_increase">Increase %1$s</string>
+    <string name="templates_weight">Weight</string>
+    <string name="templates_unit_kg">kg</string>
+    <string name="templates_unit_lb">lb</string>
+    <string name="templates_weight_footer">Leave empty to use the weight from the previous time.</string>
+    <string name="templates_delete_set">Delete Set</string>
+
+    <!-- Duration sheet (iOS DurationSheet) -->
+    <string name="templates_hours">Hours</string>
+    <string name="templates_minutes">Minutes</string>
+    <string name="templates_seconds">Seconds</string>
+    <string name="templates_wheel_hours">%1$d h</string>
+    <string name="templates_wheel_minutes">%1$d min</string>
+</resources>

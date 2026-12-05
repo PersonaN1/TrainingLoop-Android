@@ -37,3 +37,29 @@ Each Swift file in `TrainingLoopCore` has a Kotlin file with the same name, and 
   - Weight formatting rounds half-even on the shortest decimal form.
 - **Calendar.** `CoreCalendar.kt` stands in for Foundation's `Calendar` and `DateInterval`, using java.time with an
   explicit `ZoneId`, first day of week and locale.
+
+## UI conventions
+
+- **Screens.** `XxxScreen(args, navigator: AppNavigator)` plus an `XxxViewModel` built with
+  `appViewModel(key) { container -> XxxViewModel(..., container.templates) }` (`ui/common/AppViewModel.kt`).
+  View models take repositories, not the container, so tests build them on `TestDatabase`.
+- **Navigation.** Type-safe routes in `ui/navigation/Route.kt`; screens call `AppNavigator`, never a
+  `NavController`. IDs travel as strings and reach screens as `UUID`. iOS sheets that are whole screens (template
+  editor, exercise picker, exercise editors) are full-screen routes; small sheets stay in their screen as
+  `ModalBottomSheet`.
+- **Results.** The exercise picker returns through the opener's `SavedStateHandle`:
+  `navigator.pickExercises(mode, requestKey)`, then `ExercisePickerResultEffect { result -> }` in the opener reads
+  `ExercisePickerResult(requestKey, ids)` once. The picker and the exercise editor composables are navigation-free
+  (callbacks), so the workout overlay, which is not a route, can host them too; the picker shows the editor for
+  "Create Exercise" itself.
+- **Strings.** One file pair per area: `values/strings_<area>.xml` and `values-ru/strings_<area>.xml`
+  (`common`, `templates`, `exercises`, `detail`), texts copied from the iOS `Localizable.xcstrings`. Enum titles and
+  value formatting (weight in the chosen unit, seconds, reps in a set time, set texts) are helpers in `ui/common`.
+- **iOS swipe actions** become a long-press menu plus TalkBack custom actions; selection mode uses `ListSelection`,
+  `SelectionBottomBar` and `HideBottomBarWhile`.
+- **Tips.** iOS TipKit tips are ported as in SetLoop-Android: `tips/Tips.kt` (`Tip`, `TipsState` with the iOS
+  `@Parameter` rules), `tips/TipsStore.kt` (its own Preferences DataStore, `tips`), `ui/tips` (`rememberTips()`,
+  `TipCard` for a tip row in a list, `TipPopup` for a `popoverTip`). Ported so far: the Exercises tips
+  (`ExerciseStats`, done once a detail screen opens; `MergeExercises` on Select after it; `ExerciseTypes` on the
+  type picker). The templates, workout and history tips and Settings > Show Tips Again (`TipsStore.showAgain`)
+  come with their screens.

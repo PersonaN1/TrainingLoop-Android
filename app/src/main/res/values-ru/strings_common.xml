@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_select">Выбрать</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_ok">OK</string>
+    <string name="action_edit">Изменить</string>
+    <string name="action_duplicate">Дублировать</string>
+    <string name="action_start">Старт</string>
+    <string name="action_discard_changes">Не сохранять</string>
+    <string name="common_discard_title">Отменить изменения?</string>
+
+    <string name="group_chest">Грудь</string>
+    <string name="group_back">Спина</string>
+    <string name="group_shoulders">Плечи</string>
+    <string name="group_arms">Руки</string>
+    <string name="group_legs">Ноги</string>
+    <string name="group_abs">Пресс</string>
+    <string name="group_neck">Шея</string>
+    <string name="group_full_body">Всё тело</string>
+    <string name="group_other">Другое</string>
+
+    <string name="muscle_upper_chest">Верх груди</string>
+    <string name="muscle_mid_chest">Середина груди</string>
+    <string name="muscle_lower_chest">Низ груди</string>
+    <string name="muscle_lats">Широчайшие</string>
+    <string name="muscle_mid_back">Середина спины</string>
+    <string name="muscle_traps">Трапеции</string>
+    <string name="muscle_lower_back">Поясница</string>
+    <string name="muscle_front_delts">Передняя дельта</string>
+    <string name="muscle_side_delts">Средняя дельта</string>
+    <string name="muscle_rear_delts">Задняя дельта</string>
+    <string name="muscle_biceps">Бицепс</string>
+    <string name="muscle_triceps">Трицепс</string>
+    <string name="muscle_forearms">Предплечья</string>
+    <string name="muscle_quads">Квадрицепс</string>
+    <string name="muscle_hamstrings">Бицепс бедра</string>
+    <string name="muscle_glutes">Ягодицы</string>
+    <string name="muscle_adductors">Приводящие</string>
+    <string name="muscle_calves">Икры</string>
+    <string name="muscle_rectus_abs">Прямая мышца живота</string>
+    <string name="muscle_obliques">Косые мышцы</string>
+
+    <string name="equipment_bodyweight">Собственный вес</string>
+    <string name="equipment_barbell">Штанга</string>
+    <string name="equipment_dumbbell">Гантели</string>
+    <string name="equipment_kettlebell">Гиря</string>
+    <string name="equipment_machine">Тренажёр</string>
+    <string name="equipment_band">Резинка</string>
+    <string name="equipment_other">Другое</string>
+
+    <string name="measure_reps">На повторы</string>
+    <string name="measure_time">На время</string>
+    <string name="measure_reps_and_time">Повторы и время</string>
+
+    <string name="common_weight_kg">%1$s кг</string>
+    <string name="common_weight_lb">%1$s фнт</string>
+    <string name="common_seconds">%1$d с</string>
+    <string name="common_seconds_range">%1$s с</string>
+    <string name="common_reps_in_time">%1$s за %2$s</string>
+    <plurals name="common_reps">
+        <item quantity="one">%1$d повт</item>
+        <item quantity="few">%1$d повт</item>
+        <item quantity="many">%1$d повт</item>
+        <item quantity="other">%1$d повт</item>
+    </plurals>
+    <string name="common_reps_range">%1$s повт</string>
+    <plurals name="common_exercises">
+        <item quantity="one">%1$d упр.</item>
+        <item quantity="few">%1$d упр.</item>
+        <item quantity="many">%1$d упр.</item>
+        <item quantity="other">%1$d упр.</item>
+    </plurals>
+    <plurals name="common_sets">
+        <item quantity="one">%1$d подход</item>
+        <item quantity="few">%1$d подхода</item>
+        <item quantity="many">%1$d подходов</item>
+        <item quantity="other">%1$d подхода</item>
+    </plurals>
+    <plurals name="common_workouts">
+        <item quantity="one">%1$d трен.</item>
+        <item quantity="few">%1$d трен.</item>
+        <item quantity="many">%1$d трен.</item>
+        <item quantity="other">%1$d трен.</item>
+    </plurals>
+    <string name="common_minutes_approx">~%1$d мин</string>
+    <string name="common_not_done_yet">ещё не делали</string>
+    <string name="common_side_left">Л %1$s</string>
+    <string name="common_side_right">П %1$s</string>
+    <string name="common_unknown_exercise">Неизвестное упражнение</string>
+
+    <string name="common_exercise_limit_title">Достигнут предел упражнений</string>
+    <string name="common_exercise_limit_message">Можно хранить до %1$d своих упражнений. Удалите ненужные, чтобы добавить новое.</string>
+</resources>

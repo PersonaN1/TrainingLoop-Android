@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The Exercises tab, the exercise picker and the exercise editors (iOS ExercisesView, ExercisePickerView,
+    ExerciseEditorView, CatalogParts). Texts are the iOS Localizable.xcstrings ones.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Catalog (DESIGN V10) -->
+    <string name="exercises_search">Search</string>
+    <string name="exercises_clear_search">Clear</string>
+    <string name="exercises_new">New Exercise</string>
+
+    <!-- Merging (SPEC D24, DESIGN V14) -->
+    <string name="exercises_select_two">Select two exercises</string>
+    <string name="exercises_merge">Merge</string>
+    <string name="exercises_merge_title">Merge exercises?</string>
+    <string name="exercises_merge_keep">Keep “%1$s”</string>
+    <!-- Not plurals on iOS either: "Workouts with “A”: 3". -->
+    <string name="exercises_merge_counts" tools:ignore="PluralsCandidate">Workouts with “%1$s”: %2$d, with “%3$s”: %4$d.</string>
+    <string name="exercises_merge_warning">Workouts, templates and records of the other one move to the kept exercise. This can’t be undone.</string>
+    <string name="exercises_merge_problem_title">Can’t merge</string>
+    <string name="exercises_merge_problem_measure">“%1$s” and “%2$s” are measured differently: one in reps, the other in time.</string>
+    <string name="exercises_merge_problem_workout">One of them is in the workout in progress. Finish the workout first.</string>
+
+    <!-- Filter -->
+    <string name="exercises_filter">Filter</string>
+    <string name="exercises_filter_count">Filter (%1$d)</string>
+    <string name="exercises_filter_group">Muscle Group</string>
+    <string name="exercises_filter_muscle">Target Muscle</string>
+    <string name="exercises_filter_equipment">Equipment</string>
+    <string name="exercises_filter_any">Any</string>
+    <string name="exercises_filter_only_custom">Only Custom</string>
+    <string name="exercises_filter_only_done">Only Done</string>
+    <string name="exercises_filter_remove">Remove filter %1$s</string>
+    <string name="exercises_no_results">No Results</string>
+    <string name="exercises_no_results_hint">Check the spelling or try a different search.</string>
+    <string name="exercises_no_matching">No Matching Exercises</string>
+    <string name="exercises_reset_filter">Reset Filter</string>
+
+    <!-- Badges -->
+    <string name="exercises_badge_both_sides">L+R</string>
+    <string name="exercises_badge_both_sides_spoken">Left and Right</string>
+    <string name="exercises_badge_custom">custom</string>
+
+    <!-- Picker (DESIGN V6) -->
+    <string name="exercises_picker_create">Create Exercise</string>
+    <string name="exercises_picker_add_title">Add Exercises</string>
+    <string name="exercises_picker_replace_title">Replace Exercise</string>
+    <!-- Not a plural on iOS: "Add (3)". -->
+    <string name="exercises_picker_add_count" tools:ignore="PluralsCandidate">Add (%1$d)</string>
+
+    <!-- Editor (DESIGN V10) -->
+    <string name="exercises_editor_new_title">New Exercise</string>
+    <string name="exercises_editor_edit_title">Edit Exercise</string>
+    <string name="exercises_editor_name">Name</string>
+    <string name="exercises_editor_name_taken">An exercise with this name already exists.</string>
+    <string name="exercises_editor_type">Exercise Type</string>
+    <string name="exercises_editor_with_weight">With Weight</string>
+    <string name="exercises_editor_record_header">What to Record in a Set</string>
+    <string name="exercises_editor_locked_history">The type can\'t change: the exercise is already in your history. Duplicate it to record it another way.</string>
+    <string name="exercises_editor_locked_workout">The type can\'t change while the exercise is in the running workout.</string>
+    <string name="exercises_editor_reps_in_time_hint">A set runs for a set time, and you record the reps done in it — for example, push-ups in a minute.</string>
+    <string name="exercises_editor_weight_hint">Weight can be left empty — for example, pull-ups without a belt.</string>
+    <string name="exercises_editor_description">Description</string>
+    <string name="exercises_editor_primary_group">Primary Group</string>
+    <string name="exercises_editor_equipment">Equipment</string>
+    <string name="exercises_editor_note_placeholder">Note — for example, seat setting</string>
+    <string name="exercises_editor_note">Note</string>
+    <string name="exercises_editor_muscles">Target Muscles</string>
+    <string name="exercises_editor_both_sides">Left and Right</string>
+    <string name="exercises_editor_both_sides_hint">Two dumbbells or one arm at a time: a set counts for each side. When the sides differ, swipe the set right or hold it to split it into L and R.</string>
+    <string name="exercises_editor_builtin_type_hint">Types: for reps, for time, reps and time. A built-in exercise\'s type can\'t change.</string>
+    <!-- Tips (iOS Tips.swift) -->
+    <string name="exercises_tip_stats_title">Progress of an exercise</string>
+    <string name="exercises_tip_stats_text">Tap an exercise to see its chart, records and best weight for reps.</string>
+    <string name="exercises_tip_merge_title">Two of the same?</string>
+    <string name="exercises_tip_merge_text">Select two copies of one exercise and merge them, history included.</string>
+    <string name="exercises_tip_types_title">Three types of exercise</string>
+    <string name="exercises_tip_types_text">Reps — squats. Time — a plank or wall sit, ▶ times the set. Reps and Time — push-ups in a minute: ▶ counts down, then you enter the reps.</string>
+    <string name="exercises_tip_close">Close</string>
+</resources>
