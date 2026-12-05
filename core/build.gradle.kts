@@ -23,6 +23,8 @@ dependencies {
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.kotlin.test)
     testRuntimeOnly(libs.junit.platform.launcher)
+    // ICU for TextExport's dates and durations, as Android's android.icu provides it at run time.
+    testRuntimeOnly(libs.icu4j)
 }
 
 tasks.test {
