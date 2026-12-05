@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name" translatable="false">TrainingLoop</string>
+
+    <!-- Tabs (SPEC D13, D26) -->
+    <string name="tab_workouts">Workouts</string>
+    <string name="tab_calendar">Calendar</string>
+    <string name="tab_history">History</string>
+    <string name="tab_exercises">Exercises</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Actions. Shared by several screens: reuse instead of adding copies. -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_done">Done</string>
+    <string name="action_select_all">Select All</string>
+    <string name="action_deselect_all">Deselect All</string>
+    <string name="action_delete_count">Delete (%1$d)</string>
+</resources>

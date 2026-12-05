@@ -1,0 +1,14 @@
+<resources>
+    <string name="tab_workouts">Тренировки</string>
+    <string name="tab_calendar">Календарь</string>
+    <string name="tab_history">История</string>
+    <string name="tab_exercises">Упражнения</string>
+    <string name="tab_settings">Настройки</string>
+
+    <string name="action_back">Назад</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_done">Готово</string>
+    <string name="action_select_all">Выбрать все</string>
+    <string name="action_deselect_all">Снять выбор</string>
+    <string name="action_delete_count">Удалить (%1$d)</string>
+</resources>
