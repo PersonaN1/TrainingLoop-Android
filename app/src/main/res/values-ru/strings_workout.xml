@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workout_collapse">Свернуть</string>
+    <string name="workout_finish">Завершить</string>
+    <string name="workout_no_sets_title">Нет отмеченных подходов</string>
+    <string name="workout_nothing_to_save">Сохранять нечего.</string>
+    <string name="workout_discard">Отменить тренировку</string>
+    <string name="workout_add_exercises">Добавить упражнения</string>
+    <string name="workout_change_order">Изменить порядок</string>
+    <string name="workout_empty_title">Нет упражнений</string>
+    <string name="workout_empty_text">Добавьте упражнения, чтобы начать.</string>
+    <string name="workout_superset_round">Суперсет · круг %1$d из %2$d</string>
+    <string name="workout_record">Рекорд</string>
+    <string name="workout_add_set">Подход</string>
+    <string name="workout_replace">Заменить</string>
+    <string name="workout_remove_exercise">Удалить упражнение</string>
+    <string name="workout_more">Ещё</string>
+    <string name="workout_join_sides">Объединить Л и П</string>
+    <string name="workout_split_sides">Разделить на Л и П</string>
+    <string name="workout_set_title">%1$s · подход %2$d</string>
+    <string name="workout_next">Далее: %1$s, подход %2$d</string>
+    <string name="workout_comment">Комментарий</string>
+
+    <string name="workout_column_number">№</string>
+    <string name="workout_column_before">Ранее</string>
+    <string name="workout_column_last_time">Прошлый раз</string>
+    <string name="workout_column_kg">кг</string>
+    <string name="workout_column_lb">фнт</string>
+    <string name="workout_column_kg_both">кг × 2</string>
+    <string name="workout_column_lb_both">фнт × 2</string>
+    <string name="workout_column_reps">Повторы</string>
+    <string name="workout_column_seconds">Сек</string>
+    <string name="workout_field_weight">Вес</string>
+    <string name="workout_field_reps">Повторы</string>
+    <string name="workout_field_seconds">Секунды</string>
+    <string name="workout_side_l">Л</string>
+    <string name="workout_side_r">П</string>
+    <string name="workout_side_left">Левая</string>
+    <string name="workout_side_right">Правая</string>
+    <string name="workout_mark_done">Отметить выполненным</string>
+    <string name="workout_done">Готово</string>
+    <string name="workout_stop">Стоп</string>
+    <string name="workout_start_set_timer">Запустить таймер подхода</string>
+
+    <string name="workout_rest">Отдых</string>
+    <string name="workout_rest_paused">Отдых · пауза</string>
+    <string name="workout_rest_expand_hint">Открывает отдых на весь экран</string>
+    <string name="workout_minus_10">−10</string>
+    <string name="workout_plus_10">+10</string>
+    <string name="workout_minus_10_spoken">Минус 10 секунд</string>
+    <string name="workout_plus_10_spoken">Плюс 10 секунд</string>
+    <string name="workout_skip">Пропустить</string>
+    <string name="workout_pause">Пауза</string>
+    <string name="workout_resume">Продолжить</string>
+    <string name="workout_how_many_reps">Сколько повторов?</string>
+    <string name="workout_fewer_reps">−</string>
+    <string name="workout_more_reps">+</string>
+
+    <string name="workout_order_footer">Перетащите, чтобы изменить порядок. Упражнение, брошенное между двумя упражнениями суперсета, войдёт в него; унесённое в сторону — выйдет из него.</string>
+
+    <string name="workout_forgotten_title">Тренировка ещё идёт?</string>
+    <string name="workout_forgotten_message">Больше двух часов не отмечено ни одного подхода.</string>
+    <string name="workout_continue">Продолжить</string>
+
+    <string name="workout_results">Итоги</string>
+    <string name="workout_back_to_workout">К тренировке</string>
+    <string name="workout_save">Сохранить</string>
+    <string name="workout_dont_save">Не сохранять</string>
+    <string name="workout_dont_save_title">Не сохранять тренировку?</string>
+    <string name="workout_dont_save_message">Её подходы пропадут.</string>
+    <string name="workout_save_failed_title">Не удалось сохранить тренировку</string>
+    <string name="workout_save_failed_message">Ничего не потеряно: тренировка осталась открытой. Попробуйте ещё раз.</string>
+    <string name="workout_volume">Тоннаж</string>
+    <string name="workout_sets">Подходы</string>
+    <string name="workout_exercises">Упражнения</string>
+    <string name="workout_new_records">🏆 Новые рекорды</string>
+    <string name="workout_sets_by_group">Подходы по группам мышц</string>
+    <string name="workout_name">Название</string>
+    <string name="workout_note">Заметка</string>
+    <string name="workout_update_template">Обновить шаблон</string>
+    <string name="workout_template_differs">Упражнения или подходы отличаются от «%1$s». Изменения веса и повторов не учитываются.</string>
+    <string name="workout_save_as_template">Сохранить как шаблон</string>
+    <string name="workout_history_full">История заполнена: будет удалена тренировка от %1$s.</string>
+    <plurals name="workout_places_left">
+        <item quantity="one">Осталось %1$d место: удалите старые записи или выгрузите их текстом.</item>
+        <item quantity="few">Осталось %1$d места: удалите старые записи или выгрузите их текстом.</item>
+        <item quantity="many">Осталось %1$d мест: удалите старые записи или выгрузите их текстом.</item>
+        <item quantity="other">Осталось %1$d места: удалите старые записи или выгрузите их текстом.</item>
+    </plurals>
+
+    <string name="workout_metric_weight">Вес</string>
+    <string name="workout_metric_weight_for_reps">Вес на %1$d повт.</string>
+    <string name="workout_metric_reps">Повторы</string>
+    <string name="workout_metric_time">Время</string>
+    <string name="workout_metric_volume">Тоннаж</string>
+    <string name="workout_metric_in">За %1$s</string>
+    <string name="workout_tip_split_title">Руки сделали по-разному?</string>
+    <string name="workout_tip_split_text">Удержите подход → «Разделить на Л и П».</string>
+    <string name="workout_tip_history_title">Сохраните в историю</string>
+    <string name="workout_tip_history_text">Сохранённая тренировка появится в «Истории». Новые рекорды отмечены 🏆.</string>
+</resources>

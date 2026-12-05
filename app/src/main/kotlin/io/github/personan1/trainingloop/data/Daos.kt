@@ -221,6 +221,13 @@ abstract class WorkoutDao {
     @Query("SELECT COUNT(*) FROM workout WHERE isActive = 0")
     abstract suspend fun finishedCount(): Int
 
+    @Query("SELECT id FROM workout WHERE isActive = 0")
+    abstract suspend fun finishedIds(): List<UUID>
+
+    /** Entry columns only (no sets) for history rows, in entry order per workout. */
+    @Query("SELECT workoutId, exerciseID, recordCount FROM workout_entry WHERE workoutId IN (:ids) ORDER BY workoutId, `order`")
+    abstract suspend fun entrySummaries(ids: List<UUID>): List<EntrySummary>
+
     @Query("SELECT COUNT(*) FROM workout WHERE isActive = 0")
     abstract fun observeFinishedCount(): Flow<Int>
 
@@ -526,3 +533,6 @@ interface SessionDao {
     @Query("DELETE FROM session WHERE id IN (:ids)")
     suspend fun deleteByIds(ids: Collection<UUID>)
 }
+
+/** A light projection of `workout_entry` for the history list. */
+data class EntrySummary(val workoutId: UUID, val exerciseID: UUID, val recordCount: Int)

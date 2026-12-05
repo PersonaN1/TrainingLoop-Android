@@ -12,6 +12,7 @@ import io.github.personan1.trainingloop.data.AppSettingsValues
 import io.github.personan1.trainingloop.data.SessionEntity
 import io.github.personan1.trainingloop.data.TEST_SDK
 import io.github.personan1.trainingloop.data.TrainingLoopDatabase
+import io.github.personan1.trainingloop.data.closeAndDrain
 import io.github.personan1.trainingloop.data.inMemoryDatabase
 import io.github.personan1.trainingloop.data.insertFinishedWorkout
 import io.github.personan1.trainingloop.data.orderedEntries
@@ -47,7 +48,7 @@ class WorkoutControllerTest {
     }
 
     @AfterTest
-    fun tearDown() = db.close()
+    fun tearDown() = db.closeAndDrain()
 
     private fun TestScope.fixture(
         store: MemoryStore = MemoryStore(),

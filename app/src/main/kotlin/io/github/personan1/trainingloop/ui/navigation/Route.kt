@@ -72,9 +72,13 @@ sealed interface Route {
     @Serializable
     data class ExerciseDetail(val exerciseId: String) : Route
 
-    // ---- History (later stage; a placeholder until then) ----
+    // ---- History (ui/history) ----
 
     /** iOS `WorkoutRecordView`: a finished workout, opened from History, the calendar and an exercise's list. */
     @Serializable
     data class WorkoutRecord(val workoutId: String) : Route
+
+    /** iOS `TemplateEditorView(record:)`: edits a finished workout; a null [workoutId] adds a past workout. */
+    @Serializable
+    data class RecordEditor(val workoutId: String? = null) : Route
 }

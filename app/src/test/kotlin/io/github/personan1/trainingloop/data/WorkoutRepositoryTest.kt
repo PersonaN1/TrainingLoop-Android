@@ -70,7 +70,7 @@ class RepositoryHarness(maxWorkouts: Int = Limits.maxWorkouts) {
 
     fun close() {
         scope.cancel()
-        db.close()
+        db.closeAndDrain()
     }
 }
 

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The History tab, a workout record, the export and the summary (iOS HistoryView, WorkoutRecordView,
+     HistoryExportView, HistorySummaryView), and the record mode of the workout editor. Texts from Localizable.xcstrings. -->
+<resources>
+    <!-- List -->
+    <string name="history_records">Records</string>
+    <string name="history_summary">Summary</string>
+    <string name="history_view">View</string>
+    <string name="history_export">Export Workouts</string>
+    <string name="history_add">Add Workout</string>
+    <plurals name="history_places_left">
+        <item quantity="one">%1$d place left: delete old workouts or export them as text.</item>
+        <item quantity="other">%1$d places left: delete old workouts or export them as text.</item>
+    </plurals>
+    <string name="history_delete_title">Delete this workout?</string>
+    <string name="history_delete_message">Its sets leave the exercise statistics.</string>
+    <plurals name="history_delete_selected">
+        <item quantity="one">Delete %1$d workout?</item>
+        <item quantity="other">Delete %1$d workouts?</item>
+    </plurals>
+    <string name="history_empty_title">No Workouts Yet</string>
+    <string name="history_empty_message">Start a workout — it will appear here</string>
+    <plurals name="history_records_count">
+        <item quantity="one">%1$d record</item>
+        <item quantity="other">%1$d records</item>
+    </plurals>
+    <string name="history_share">Share</string>
+    <string name="history_share_count">Share (%1$d)</string>
+    <string name="history_today">Today</string>
+    <string name="history_yesterday">Yesterday</string>
+    <string name="history_no_weight">no weight</string>
+    <string name="history_tonnes">%1$s t</string>
+    <string name="history_tip_share_title">Share workouts for a period</string>
+    <string name="history_tip_share_text">↑ shares the workouts of a period, Select — the ones you tick. For a coach, a chat or your notes.</string>
+
+    <!-- Record -->
+    <string name="history_started">Started</string>
+    <string name="history_duration">Duration</string>
+    <string name="history_volume">Volume</string>
+    <string name="history_sets">Sets</string>
+    <string name="history_new_records">New Records</string>
+    <string name="history_note">Note</string>
+    <string name="history_superset">Superset</string>
+    <string name="history_no_sets">No sets done</string>
+    <string name="history_repeat">Repeat Workout</string>
+    <string name="history_repeat_footer">Finish the current workout to start this one again.</string>
+    <string name="history_more">More</string>
+    <string name="history_session">Session: %1$s</string>
+    <string name="history_session_from">from %1$s</string>
+    <string name="history_session_moved">moved from %1$s</string>
+    <string name="history_dont_count">Don\'t Count</string>
+    <string name="history_count_for_session">Count for a Session</string>
+
+    <!-- Record editor (the workout editor for a record, D16) -->
+    <string name="history_editor_empty">Add the exercises you did, then their sets.</string>
+    <string name="history_comment">Comment</string>
+
+    <!-- Export (D12) -->
+    <string name="history_period">Period</string>
+    <string name="history_week">Week</string>
+    <string name="history_month">Month</string>
+    <string name="history_year">Year</string>
+    <string name="history_all_time">All Time</string>
+    <string name="history_dates">Dates</string>
+    <string name="history_from">From</string>
+    <string name="history_to">To</string>
+    <string name="history_workouts">Workouts</string>
+    <string name="history_export_footer">Exercises, sets, supersets and totals as plain text: for a coach, a chat or notes.</string>
+    <string name="history_export_empty">No workouts in this period</string>
+
+    <!-- Summary (D11) -->
+    <string name="history_time">Time</string>
+    <string name="history_week_streak">Week Streak</string>
+    <string name="history_volume_by_day">Volume by Day</string>
+    <string name="history_volume_by_week">Volume by Week</string>
+    <string name="history_volume_by_month">Volume by Month</string>
+    <string name="history_sets_by_group">Sets by Muscle Group</string>
+    <string name="history_now">now</string>
+    <string name="history_no_sets_period">No sets in this period.</string>
+    <string name="history_show_less">Show Less</string>
+    <plurals name="history_more_groups">
+        <item quantity="one">%1$d more group</item>
+        <item quantity="other">%1$d more groups</item>
+    </plurals>
+    <string name="history_show_muscles">Show Muscles</string>
+</resources>

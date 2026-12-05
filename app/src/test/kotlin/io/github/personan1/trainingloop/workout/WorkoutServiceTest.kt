@@ -13,6 +13,7 @@ import io.github.personan1.trainingloop.core.PlannedSet
 import io.github.personan1.trainingloop.data.AppSettingsValues
 import io.github.personan1.trainingloop.data.TEST_SDK
 import io.github.personan1.trainingloop.data.TrainingLoopDatabase
+import io.github.personan1.trainingloop.data.closeAndDrain
 import io.github.personan1.trainingloop.data.inMemoryDatabase
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -88,7 +89,7 @@ class WorkoutServiceTest {
     }
 
     @AfterTest
-    fun tearDown() = db.close()
+    fun tearDown() = db.closeAndDrain()
 
     private suspend fun TestScope.fixture(settings: AppSettingsValues = AppSettingsValues()): Fixture {
         val f = Fixture(this, db, settings = MutableStateFlow(settings))

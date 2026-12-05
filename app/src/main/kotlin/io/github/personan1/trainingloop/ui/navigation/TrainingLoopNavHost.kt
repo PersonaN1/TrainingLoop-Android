@@ -1,8 +1,10 @@
 package io.github.personan1.trainingloop.ui.navigation
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -23,9 +25,13 @@ import io.github.personan1.trainingloop.ui.exercises.BuiltinExerciseEditorScreen
 import io.github.personan1.trainingloop.ui.exercises.ExerciseEditorScreen
 import io.github.personan1.trainingloop.ui.exercises.ExercisePickerScreen
 import io.github.personan1.trainingloop.ui.exercises.ExercisesScreen
+import io.github.personan1.trainingloop.ui.history.HistoryScreen
+import io.github.personan1.trainingloop.ui.history.RecordEditorScreen
+import io.github.personan1.trainingloop.ui.history.WorkoutRecordScreen
 import io.github.personan1.trainingloop.ui.templates.TemplateEditorScreen
 import io.github.personan1.trainingloop.ui.templates.TemplateListScreen
 import io.github.personan1.trainingloop.ui.templates.TemplatePreviewScreen
+import io.github.personan1.trainingloop.ui.workout.RunningWorkoutBar
 import java.util.UUID
 
 /** Root scaffold: bottom navigation on the five tabs, hidden on the screens opened from them. */
@@ -43,7 +49,12 @@ fun TrainingLoopNavHost(modifier: Modifier = Modifier) {
             // Screens apply the insets themselves: each has its own top bar.
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
-                if (currentTab != null && !bottomBarVisibility.hidden) TrainingLoopNavigationBar(currentTab, navigator::openTab)
+                Column {
+                    val tabBar = currentTab != null && !bottomBarVisibility.hidden
+                    // The collapsed running workout sits above the tab bar (iOS tabViewBottomAccessory).
+                    RunningWorkoutBar(if (tabBar) Modifier else Modifier.navigationBarsPadding())
+                    if (tabBar && currentTab != null) TrainingLoopNavigationBar(currentTab, navigator::openTab)
+                }
             },
         ) { padding: PaddingValues ->
             NavHost(
@@ -53,7 +64,7 @@ fun TrainingLoopNavHost(modifier: Modifier = Modifier) {
             ) {
                 composable<Route.Workouts> { TemplateListScreen(navigator) }
                 composable<Route.Calendar> { PlaceholderScreen(stringResource(R.string.tab_calendar)) }
-                composable<Route.History> { PlaceholderScreen(stringResource(R.string.tab_history)) }
+                composable<Route.History> { HistoryScreen(navigator, onAddRecord = navigator::addWorkoutRecord) }
                 composable<Route.Exercises> { ExercisesScreen(navigator) }
                 composable<Route.Settings> { PlaceholderScreen(stringResource(R.string.tab_settings)) }
 
@@ -88,9 +99,16 @@ fun TrainingLoopNavHost(modifier: Modifier = Modifier) {
                     ExerciseDetailScreen(it.toRoute<Route.ExerciseDetail>().exerciseId.toUuid(), navigator)
                 }
 
-                // History (a later stage)
+                // History
                 composable<Route.WorkoutRecord> {
-                    PlaceholderScreen(stringResource(R.string.tab_history), onBack = navigator::back)
+                    WorkoutRecordScreen(
+                        workoutId = it.toRoute<Route.WorkoutRecord>().workoutId.toUuid(),
+                        navigator = navigator,
+                        onEdit = navigator::editWorkoutRecord,
+                    )
+                }
+                composable<Route.RecordEditor> {
+                    RecordEditorScreen(it.toRoute<Route.RecordEditor>().workoutId?.toUuid(), navigator)
                 }
             }
         }

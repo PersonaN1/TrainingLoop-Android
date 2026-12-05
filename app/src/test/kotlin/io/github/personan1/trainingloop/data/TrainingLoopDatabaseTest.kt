@@ -38,7 +38,7 @@ class TrainingLoopDatabaseTest {
     }
 
     @AfterTest
-    fun tearDown() = db.close()
+    fun tearDown() = db.closeAndDrain()
 
     // ---- Exercises ----
 

@@ -45,6 +45,15 @@ class TipsTest {
     }
 
     @Test
+    fun shareHistoryTipShowsUntilClosed() {
+        val fresh = TipsState()
+        assertTrue(fresh.isEligible(Tip.ShareHistory))
+        assertFalse(fresh.dismiss(Tip.ShareHistory).isEligible(Tip.ShareHistory))
+        // Independent of the exercise tips.
+        assertTrue(fresh.dismiss(Tip.ExerciseStats).isEligible(Tip.ShareHistory))
+    }
+
+    @Test
     fun storeKeepsTheStateAndShowsTipsAgain() = runTest {
         assertEquals(TipsState(), store.state.first())
         store.dismiss(Tip.ExerciseStats)

@@ -21,6 +21,11 @@ Each Swift file in `TrainingLoopCore` has a Kotlin file with the same name, and 
 - **Values.** Swift structs become immutable data classes. A `mutating func` becomes a function that returns the
   new value. JSON (`@Serializable`) keeps the Swift `Codable` keys and shapes, so templates and saved workouts
   look the same as on iOS. Builtin exercise IDs are the same UUIDv5 values (`StableID.kt`).
+- **Workout overlay.** Not a route: `TrainingLoopApp` wraps the NavHost in `ui/workout/WorkoutHost`, which slides
+  `WorkoutScreen` over the tabs while `state.isPresented` (iOS `fullScreenCover`) and shows the D19 dialog. Back or
+  the chevron collapses it to `RunningWorkoutBar`, which the root scaffold puts above the tab bar; a tap, or the
+  notification (`EXTRA_OPEN_WORKOUT` → `setPresented(true)`), opens it again. The picker, Change Order, the
+  full-screen rest and the summary are layers inside the overlay.
 - **Strings.** The iOS string catalogs (`Exercises.xcstrings`, `Export.xcstrings`) are turned into Kotlin tables in
   `core/.../generated/` by `tools/gen_core_strings.py`. Run it again after the iOS catalogs change. The plan was to
   move these strings into the app's `strings.xml`. They stay in core so that the export and exercise-name tests
@@ -53,7 +58,7 @@ Each Swift file in `TrainingLoopCore` has a Kotlin file with the same name, and 
   (callbacks), so the workout overlay, which is not a route, can host them too; the picker shows the editor for
   "Create Exercise" itself.
 - **Strings.** One file pair per area: `values/strings_<area>.xml` and `values-ru/strings_<area>.xml`
-  (`common`, `templates`, `exercises`, `detail`), texts copied from the iOS `Localizable.xcstrings`. Enum titles and
+  (`common`, `templates`, `exercises`, `detail`, `workout`, `history`), texts copied from the iOS `Localizable.xcstrings`. Enum titles and
   value formatting (weight in the chosen unit, seconds, reps in a set time, set texts) are helpers in `ui/common`.
 - **iOS swipe actions** become a long-press menu plus TalkBack custom actions; selection mode uses `ListSelection`,
   `SelectionBottomBar` and `HideBottomBarWhile`.
@@ -61,5 +66,5 @@ Each Swift file in `TrainingLoopCore` has a Kotlin file with the same name, and 
   `@Parameter` rules), `tips/TipsStore.kt` (its own Preferences DataStore, `tips`), `ui/tips` (`rememberTips()`,
   `TipCard` for a tip row in a list, `TipPopup` for a `popoverTip`). Ported so far: the Exercises tips
   (`ExerciseStats`, done once a detail screen opens; `MergeExercises` on Select after it; `ExerciseTypes` on the
-  type picker). The templates, workout and history tips and Settings > Show Tips Again (`TipsStore.showAgain`)
+  type picker; `ShareHistory` at the top of History, done on export or Select). The templates and workout tips and Settings > Show Tips Again (`TipsStore.showAgain`)
   come with their screens.
