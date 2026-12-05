@@ -1,19 +1,50 @@
 package io.github.personan1.trainingloop
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import io.github.personan1.trainingloop.data.DebugSeeds
 import io.github.personan1.trainingloop.ui.TrainingLoopApp
+import io.github.personan1.trainingloop.workout.WorkoutNotification
+import io.github.personan1.trainingloop.workout.WorkoutService
 
 class MainActivity : ComponentActivity() {
+    private val container get() = (application as TrainingLoopApplication).container
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val container = (application as TrainingLoopApplication).container
+        val container = container
         // Debug builds: sample data from the launch intent's extras (no-op in release). Not again after recreation.
-        if (savedInstanceState == null) DebugSeeds.apply(container, intent)
+        if (savedInstanceState == null) {
+            DebugSeeds.apply(container, intent)
+            openWorkoutIfAsked(intent)
+        }
         setContent { TrainingLoopApp(container) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openWorkoutIfAsked(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val workout = container.workout
+        if (workout.state.value.workout == null) return
+        // The service may have been refused while the app was in the background; starting it again is harmless.
+        WorkoutService.launcher(this).start()
+        // D19: "Is the workout still going?" after two hours without a tick.
+        workout.checkForgotten()
+    }
+
+    /** A tap on the workout notification opens the workout screen. */
+    private fun openWorkoutIfAsked(intent: Intent?) {
+        if (intent?.getBooleanExtra(WorkoutNotification.EXTRA_OPEN_WORKOUT, false) == true) {
+            container.workout.setPresented(true)
+        }
     }
 }

@@ -3,10 +3,20 @@ package io.github.personan1.trainingloop.data
 import android.content.Context
 import android.util.Log
 import androidx.datastore.preferences.preferencesDataStore
+import io.github.personan1.trainingloop.workout.WorkoutController
+import io.github.personan1.trainingloop.workout.WorkoutService
+import io.github.personan1.trainingloop.workout.WorkoutSignalEffects
+import io.github.personan1.trainingloop.workout.WorkoutSignalPlayer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
 
 private val Context.settingsDataStore by preferencesDataStore(name = "settings")
 
@@ -44,6 +54,32 @@ class AppContainer(context: Context, val scope: CoroutineScope) {
             null
         }
     }
+
+    /** Main-thread scope of the workout runtime: the controller and the signals are confined to the main thread. */
+    private val workoutScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /**
+     * Settings as a value at hand for the workout runtime: the controller (weight unit), the service (Show on lock
+     * screen) and the signals, read on every signal (sound set, voice, Ignore Silent Mode). The DataStore is read
+     * off the main thread ([flowOn]): its first read holds the store's lock until the collector resumes, so a
+     * main-thread collector would make every other reader (launch seeding) wait for the main thread.
+     */
+    val workoutSettings: StateFlow<AppSettingsValues> by lazy {
+        settings.values.flowOn(Dispatchers.Default).stateIn(workoutScope, SharingStarted.Eagerly, AppSettingsValues())
+    }
+
+    /**
+     * The running workout, one per process (iOS `WorkoutController`). Created on first use, on the main thread;
+     * the stored in-progress workout is read at once and brought back by [WorkoutController.restore], which the
+     * `Application` calls at launch. Starting a workout starts [WorkoutService].
+     */
+    val workout: WorkoutController by lazy {
+        WorkoutController.create(appContext, this, WorkoutService.launcher(appContext))
+    }
+
+    /** The sound, voice and vibration of [WorkoutService]; one per service instance (released in its onDestroy). */
+    fun createWorkoutSignalPlayer(context: Context): WorkoutSignalPlayer =
+        WorkoutSignalEffects.create(context, { workoutSettings.value }, workoutScope)
 
     private companion object {
         const val TAG = "AppContainer"

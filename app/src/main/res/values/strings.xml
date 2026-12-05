@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">TrainingLoop</string>
 
     <!-- Tabs (SPEC D13, D26) -->
@@ -15,4 +15,40 @@
     <string name="action_select_all">Select All</string>
     <string name="action_deselect_all">Deselect All</string>
     <string name="action_delete_count">Delete (%1$d)</string>
+
+    <!-- Workout runtime: controller texts (WorkoutTexts) -->
+    <string name="workout_free_name">Free Workout</string>
+    <string name="workout_unknown_exercise">Exercise</string>
+    <string name="workout_superset_next">Superset · next %1$s</string>
+    <string name="workout_split_plan">L %1$s · R %2$s</string>
+    <string name="workout_seconds">%1$d s</string>
+    <string name="workout_weight_kg">%1$s kg</string>
+    <string name="workout_weight_lb">%1$s lb</string>
+
+    <!-- Workout notification (iOS Live Activity) -->
+    <string name="workout_notif_channel_name">Workout</string>
+    <string name="workout_notif_channel_description">The workout in progress: the rest countdown, the set timer and the next set</string>
+    <string name="workout_notif_placeholder">Workout in progress</string>
+    <string name="workout_notif_rest">Rest</string>
+    <string name="workout_notif_rest_paused">Rest · Paused · %1$s</string>
+    <string name="workout_notif_position">%1$s · set %2$d of %3$d</string>
+    <string name="workout_notif_next">Next: %1$s, set %2$d</string>
+    <string name="workout_notif_all_done">All sets are done</string>
+    <string name="workout_notif_open_to_finish">Open TrainingLoop to finish</string>
+    <string name="workout_notif_enter_reps">Enter the reps in TrainingLoop</string>
+    <string name="workout_notif_action_done">Done</string>
+    <string name="workout_notif_action_add_rest">+10</string>
+    <string name="workout_notif_action_skip_rest">Skip</string>
+    <string name="workout_notif_action_start">Start</string>
+    <string name="workout_notif_action_stop">Stop</string>
+
+    <!-- Workout audio: spoken after the end signal -->
+    <string name="workout_audio_rest_over">Rest is over</string>
+    <string name="workout_audio_time_up">Time is up</string>
+
+    <!-- Workout start: Restricted battery warning (the dialog comes with the stage-5 UI) -->
+    <string name="workout_start_restricted_title" tools:ignore="UnusedResources">Background use is restricted</string>
+    <string name="workout_start_restricted_message" tools:ignore="UnusedResources">Android may stop the rest timer and its signals when the screen turns off. In the app settings, open Battery and choose Unrestricted.</string>
+    <string name="workout_start_restricted_open_settings" tools:ignore="UnusedResources">App settings</string>
+    <string name="workout_start_restricted_start_anyway" tools:ignore="UnusedResources">Start anyway</string>
 </resources>
