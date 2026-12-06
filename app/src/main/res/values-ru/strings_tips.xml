@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tip_templates_intro_title">Начните с примера</string>
+    <string name="tip_templates_intro_text">▶ сразу запускает тренировку, + создаёт свой шаблон. Нажмите на шаблон, чтобы увидеть упражнения.</string>
+    <string name="tip_template_actions_title">Ещё действия</string>
+    <!-- iOS: «Смахните шаблон влево, чтобы изменить, скопировать или удалить его. Или удерживайте его.» -->
+    <string name="tip_template_actions_text">Удерживайте шаблон, чтобы изменить, скопировать или удалить его.</string>
+    <string name="tip_week_toggle_title">Календарь здесь — по желанию</string>
+    <string name="tip_week_toggle_text">Неделю на этой вкладке можно включить или выключить: Настройки → Календарь в «Тренировках». Вкладка «Календарь» останется.</string>
+    <string name="tip_start_title">Начать тренировку</string>
+    <string name="tip_start_text">Отмечайте каждый подход: отдых запустится сам и будет идти на заблокированном экране.</string>
+    <string name="tip_calendar_legend_title">Точки показывают, как прошёл день</string>
+    <string name="tip_calendar_legend_text">ⓘ объясняет цвета.</string>
+</resources>

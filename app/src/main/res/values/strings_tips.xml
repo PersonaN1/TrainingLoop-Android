@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run tips (SPEC D25), texts from the iOS Localizable.xcstrings (Tips.swift, CalendarParts.swift). -->
+    <string name="tip_templates_intro_title">Start with an example</string>
+    <string name="tip_templates_intro_text">▶ starts a workout right away, + makes your own template. Tap a template to see its exercises.</string>
+    <string name="tip_template_actions_title">More actions</string>
+    <!-- iOS: "Swipe a template left to edit, duplicate or delete it. Or touch and hold it." Android has the long press only. -->
+    <string name="tip_template_actions_text">Touch and hold a template to edit, duplicate or delete it.</string>
+    <string name="tip_week_toggle_title">Calendar here or not</string>
+    <string name="tip_week_toggle_text">Turn the week on this tab on or off in Settings → Calendar on Workouts. The Calendar tab stays.</string>
+    <string name="tip_start_title">Start the workout</string>
+    <string name="tip_start_text">Tick each set: the rest timer starts by itself and keeps running on the Lock Screen.</string>
+    <string name="tip_calendar_legend_title">Dots show how a day went</string>
+    <string name="tip_calendar_legend_text">ⓘ explains the colors.</string>
+</resources>

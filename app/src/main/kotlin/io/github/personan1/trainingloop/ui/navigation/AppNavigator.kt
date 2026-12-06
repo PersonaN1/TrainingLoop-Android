@@ -2,6 +2,8 @@ package io.github.personan1.trainingloop.ui.navigation
 
 import androidx.compose.runtime.Stable
 import androidx.navigation.NavController
+import io.github.personan1.trainingloop.core.CalendarDay
+import io.github.personan1.trainingloop.ui.calendar.CalendarDayRequest
 import java.util.UUID
 
 /**
@@ -66,4 +68,27 @@ class AppNavigator(private val navController: NavController) {
     fun addWorkoutRecord() = navController.navigate(Route.RecordEditor())
 
     fun editWorkoutRecord(workoutId: UUID) = navController.navigate(Route.RecordEditor(workoutId.toString()))
+
+    // ---- Calendar ----
+
+    fun openSession(sessionId: UUID) = navController.navigate(Route.Session(sessionId.toString()))
+
+    /** The Calendar's "+": "New Session" on [day]. */
+    fun newSession(day: CalendarDay) = navController.navigate(Route.SessionEditor(day.key))
+
+    /**
+     * Shows [day] in the Calendar tab (the week strip, a record's session row): switches to the tab, goes back
+     * to its root and hands the day over through [request], which the Calendar screen consumes.
+     */
+    fun showCalendarDay(day: CalendarDay, request: CalendarDayRequest) {
+        request.show(day)
+        openTab(TopLevelTab.Calendar)
+        navController.popBackStack<Route.Calendar>(inclusive = false)
+    }
+
+    // ---- Settings ----
+
+    fun openHiddenExercises() = navController.navigate(Route.HiddenExercises)
+
+    fun openArchivedExercises() = navController.navigate(Route.ArchivedExercises)
 }

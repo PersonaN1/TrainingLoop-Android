@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Calendar tab, a session, the new-session editor and the week on Workouts (iOS CalendarView, CalendarParts,
+     SessionView, SessionEditorView, WeekPlanSection; SPEC D26, DESIGN V16). Texts from Localizable.xcstrings. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Calendar tab -->
+    <string name="calendar_today">Today</string>
+    <string name="calendar_new_session">New Session</string>
+    <string name="calendar_previous_month">Previous Month</string>
+    <string name="calendar_next_month">Next Month</string>
+    <string name="calendar_legend_open">What the Dots Mean</string>
+    <string name="calendar_no_workouts_day">No workouts this day.</string>
+    <string name="calendar_nothing_planned">Nothing planned.</string>
+    <string name="calendar_add_session">Add Session</string>
+
+    <!-- Legend (ⓘ next to the month) -->
+    <string name="calendar_legend_title">Dots in the Calendar</string>
+    <string name="calendar_legend_done">All sessions done, or a workout on a day without sessions.</string>
+    <string name="calendar_legend_partial">Done in part, or a session was moved.</string>
+    <string name="calendar_legend_missed">The day passed and no session was done.</string>
+    <string name="calendar_legend_planned">Sessions ahead. Today keeps the ring until the day ends.</string>
+    <string name="calendar_close">Close</string>
+
+    <!-- Statuses and marks -->
+    <string name="calendar_status_done">done</string>
+    <string name="calendar_status_missed">missed</string>
+    <string name="calendar_status_moved">moved</string>
+    <string name="calendar_status_moved_to">moved → %1$s</string>
+    <string name="calendar_status_planned">planned</string>
+    <string name="calendar_mark_partial">done in part</string>
+
+    <!-- Rows -->
+    <string name="calendar_from">from %1$s</string>
+    <string name="calendar_no_template_detail">no template</string>
+    <string name="calendar_template_deleted_detail">template deleted</string>
+    <string name="calendar_moved_session">Moved session</string>
+    <string name="calendar_workout_without_session">Workout without a session</string>
+
+    <!-- Start on another day -->
+    <string name="calendar_move_title">Move to today?</string>
+    <string name="calendar_move_message">Session “%1$s” is on %2$s. If you start it now, it will be moved to today.</string>
+
+    <!-- Session -->
+    <string name="calendar_date">Date</string>
+    <string name="calendar_time">Time</string>
+    <string name="calendar_start_time">Start Time</string>
+    <string name="calendar_name">Name</string>
+    <string name="calendar_template">Template</string>
+    <string name="calendar_no_template">No Template</string>
+    <string name="calendar_template_deleted">Template deleted</string>
+    <string name="calendar_template_deleted_footer">The template was deleted. Start begins a free workout under this name; the session gets its template back when it returns.</string>
+    <string name="calendar_exercises">Exercises</string>
+    <string name="calendar_exercises_minutes">Exercises · ~%1$d min</string>
+    <string name="calendar_no_exercises">No exercises</string>
+    <string name="calendar_delete_session">Delete Session</string>
+    <string name="calendar_delete_title">Delete this session?</string>
+    <string name="calendar_delete_message">Workouts in History stay.</string>
+    <string name="calendar_delete_following">Delete This and Following</string>
+    <plurals name="calendar_delete_count">
+        <item quantity="one">Delete %1$d session?</item>
+        <item quantity="other">Delete %1$d sessions?</item>
+    </plurals>
+    <string name="calendar_delete_following_message">This one and the next ones on %1$s with the same template. Workouts in History stay.</string>
+
+    <!-- New session -->
+    <string name="calendar_without_template_footer">Without a template, Start begins a free workout under this name.</string>
+    <string name="calendar_repeat">Repeat</string>
+    <string name="calendar_weeks">Weeks</string>
+    <!-- Not a plural on iOS: shown only for a repeat. -->
+    <string name="calendar_repeat_footer" tools:ignore="PluralsCandidate">There will be %1$d sessions, until %2$s. Each can be changed on its own.</string>
+    <string name="calendar_add">Add</string>
+    <string name="calendar_limit_title">Session limit reached</string>
+    <!-- Not a plural on iOS either: the number is Schedule.maxSessions. -->
+    <string name="calendar_limit_message" tools:ignore="PluralsCandidate">You can keep up to %1$d sessions. Delete old ones to add new ones.</string>
+    <string name="calendar_count_title">Count the workout for this session?</string>
+    <string name="calendar_count">Count</string>
+    <string name="calendar_not_now">Not Now</string>
+    <string name="calendar_count_message">“%1$s” was done that day.</string>
+
+    <!-- Week on Workouts -->
+    <string name="calendar_next_week">Next Week</string>
+    <string name="calendar_previous_week">Previous Week</string>
+</resources>

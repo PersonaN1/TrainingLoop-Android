@@ -2,8 +2,10 @@ package io.github.personan1.trainingloop
 
 import android.app.Application
 import android.content.Context
+import android.content.res.Configuration
 import io.github.personan1.trainingloop.data.AppContainer
 import io.github.personan1.trainingloop.data.AppSettingsValues
+import io.github.personan1.trainingloop.data.contentLanguage
 import io.github.personan1.trainingloop.workout.WorkoutController
 import io.github.personan1.trainingloop.workout.WorkoutServiceHost
 import io.github.personan1.trainingloop.workout.WorkoutSignalPlayer
@@ -30,5 +32,14 @@ class TrainingLoopApplication : Application(), WorkoutServiceHost {
         container = AppContainer(this, CoroutineScope(SupervisorJob() + Dispatchers.Default))
         // A workout in progress when the process was killed comes back at launch: its timers and the service (D19).
         MainScope().launch { container.workout.restore() }
+    }
+
+    /**
+     * A language change does not restart the process: the example template names follow it here, not only at the
+     * next launch. Also covers a per-app language (Android 13+), which reaches the application as a configuration.
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        container.onLanguageChanged(contentLanguage(newConfig))
     }
 }

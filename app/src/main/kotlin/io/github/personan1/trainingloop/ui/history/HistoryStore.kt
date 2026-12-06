@@ -1,6 +1,8 @@
 package io.github.personan1.trainingloop.ui.history
 
+import androidx.compose.runtime.Immutable
 import io.github.personan1.trainingloop.core.TextExport
+import io.github.personan1.trainingloop.data.EntrySummary
 import io.github.personan1.trainingloop.data.MAX_BOUND_IDS
 import io.github.personan1.trainingloop.data.TrainingLoopDatabase
 import io.github.personan1.trainingloop.data.WorkoutDao
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 /** A row of the history list (iOS `HistoryView.row`): totals, 🏆 count and the exercises in order. */
+@Immutable
 data class HistoryRow(
     val id: UUID,
     val name: String,
@@ -56,7 +59,8 @@ val WorkoutWithEntries.exported: TextExport.Workout
 /**
  * The reads of the History tab that the repositories don't offer yet: the list rows with their entries (names
  * and 🏆 need them), changes to any workout table (records are recounted in the background into entries), and
- * whole records of a period for the export. Ports parts of iOS `HistoryView` / `HistoryExportView` queries.
+ * whole records of a period for the export. The list is read a page at a time by keyset and, after a change, as
+ * one window through its last loaded row (TECH T12). Ports parts of iOS `HistoryView` / `HistoryExportView` queries.
  * Candidates to move into `HistoryRepository`.
  */
 class HistoryStore(
@@ -67,41 +71,81 @@ class HistoryStore(
 
     /** Emits once at once and after every change to workouts, their entries or sets. */
     fun changes(): Flow<Unit> =
-        database.invalidationTracker.createFlow("workout", "workout_entry", "workout_set").map { }
+        database.invalidationTracker.createFlow(WORKOUT, ENTRY, SET).map { }
+
+    /**
+     * Which of the workout tables changed: all of them at once, then the ones each write touched. The list needs
+     * only [WORKOUT] (rows, totals, finishing) and [ENTRY] (exercises, 🏆); sets alone never change a row.
+     */
+    fun tableChanges(): Flow<Set<String>> =
+        database.invalidationTracker.createFlow(WORKOUT, ENTRY, SET).map { tables -> tables.mapTo(HashSet()) { it.lowercase() } }
 
     /**
      * The newest [limit] finished workouts as rows. Sets are not read: the workout row has the totals, and the
-     * entries give the exercises in order and the 🏆 count. After every change this runs for all loaded pages,
-     * so it stays light (a deep-scrolled History is thousands of workouts with tens of thousands of sets).
+     * entries give the exercises in order and the 🏆 count: a deep-scrolled History is thousands of workouts with
+     * tens of thousands of sets.
      */
     suspend fun rows(limit: Int): List<HistoryRow> = withContext(io) {
         val page = workouts.finishedPage(limit, 0)
         val entries = entrySummaries(page.map { it.id })
-        page.map { workout ->
-            val list = entries[workout.id].orEmpty()
-            HistoryRow(
-                id = workout.id,
-                name = workout.name,
-                startedAt = workout.startedAt,
-                durationSeconds = workout.durationSeconds,
-                volumeKg = workout.totalVolumeKg,
-                recordCount = list.sumOf { it.second },
-                exerciseIds = list.map { it.first },
-            )
+        page.map { row(it, entries[it.id].orEmpty()) }
+    }
+
+    /** The [limit] rows after [last] in the list order (keyset paging: a page is added, nothing is read again). */
+    suspend fun rowsAfter(last: HistoryRow, limit: Int): List<HistoryRow> = withContext(io) {
+        val page = workouts.finishedPageAfter(last.startedAt, last.id, limit)
+        val entries = entrySummaries(page.map { it.id })
+        page.map { row(it, entries[it.id].orEmpty()) }
+    }
+
+    /**
+     * The loaded window read again after a change: every row from the newest through [through], the last row
+     * loaded (new, edited and finished workouts inside it come in, deleted ones go, an edited date moves a row).
+     * Entries are read again only when [entriesChanged]; otherwise a row keeps its exercises and 🏆 from
+     * [previous] and only new rows read theirs. Rows equal to their [previous] selves stay the same objects.
+     */
+    suspend fun refresh(through: HistoryRow, previous: List<HistoryRow>, entriesChanged: Boolean): List<HistoryRow> = withContext(io) {
+        val window = workouts.finishedThrough(through.startedAt, through.id)
+        val old = previous.associateBy { it.id }
+        val entries = if (entriesChanged) {
+            group(workouts.entrySummariesThrough(through.startedAt, through.id))
+        } else {
+            entrySummaries(window.mapNotNull { w -> w.id.takeIf { it !in old } })
+        }
+        window.map { workout ->
+            val before = old[workout.id]
+            val row = if (entriesChanged || before == null) {
+                row(workout, entries[workout.id].orEmpty())
+            } else {
+                row(workout, emptyList()).copy(recordCount = before.recordCount, exerciseIds = before.exerciseIds)
+            }
+            if (row == before) before else row
         }
     }
+
+    private fun row(workout: WorkoutEntity, entries: List<Pair<UUID, Int>>) = HistoryRow(
+        id = workout.id,
+        name = workout.name,
+        startedAt = workout.startedAt,
+        durationSeconds = workout.durationSeconds,
+        volumeKg = workout.totalVolumeKg,
+        recordCount = entries.sumOf { it.second },
+        exerciseIds = entries.map { it.first },
+    )
 
     /** Every finished workout's ID: Select All covers all of History, as on iOS (`allIDs`). */
     suspend fun allIds(): Set<UUID> = withContext(io) { workouts.finishedIds().toSet() }
 
     /** Per workout: (exerciseID, recordCount) of its entries in order. Entry columns only, no sets. */
     private suspend fun entrySummaries(ids: List<UUID>): Map<UUID, List<Pair<UUID, Int>>> {
+        if (ids.isEmpty()) return emptyMap()
+        return group(ids.chunked(MAX_BOUND_IDS).flatMap { workouts.entrySummaries(it) })
+    }
+
+    /** Entry summaries by workout, in the order read. */
+    private fun group(summaries: List<EntrySummary>): Map<UUID, List<Pair<UUID, Int>>> {
         val result = HashMap<UUID, MutableList<Pair<UUID, Int>>>()
-        for (chunk in ids.chunked(MAX_BOUND_IDS)) {
-            for (e in workouts.entrySummaries(chunk)) {
-                result.getOrPut(e.workoutId) { mutableListOf() } += e.exerciseID to e.recordCount
-            }
-        }
+        for (e in summaries) result.getOrPut(e.workoutId) { mutableListOf() } += e.exerciseID to e.recordCount
         return result
     }
 
@@ -123,5 +167,9 @@ class HistoryStore(
     companion object {
         /** Rows are added as the list scrolls (iOS `HistoryView.page`, TECH T12). */
         const val PAGE = WorkoutDao.HISTORY_PAGE_SIZE
+
+        const val WORKOUT = "workout"
+        const val ENTRY = "workout_entry"
+        const val SET = "workout_set"
     }
 }

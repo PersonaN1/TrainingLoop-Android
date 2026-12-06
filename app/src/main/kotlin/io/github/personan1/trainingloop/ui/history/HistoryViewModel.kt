@@ -19,6 +19,7 @@ import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,12 +27,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Records or Summary under the title (DESIGN V9). */
@@ -47,13 +51,18 @@ data class HistoryListState(
     /** The rows read so far, newest first. */
     val rows: List<HistoryRow> = emptyList(),
     val zone: ZoneId = ZoneId.systemDefault(),
+    /** A delete from here is still being written: no page is read (it could hold only rows on their way out). */
+    val deleteInProgress: Boolean = false,
 ) {
     val days: List<HistoryDay> get() = historyDays(rows, zone)
+
+    /** The lazy list's items: a title per day, then its rows with their place in the day's card. */
+    val items: List<HistoryItem> by lazy(LazyThreadSafetyMode.NONE) { historyItems(rows, zone) }
 
     val ids: List<UUID> get() = rows.map { it.id }
 
     /** More rows than shown: a spinner at the end reads the next page. */
-    val hasMore: Boolean get() = rows.size < totalCount
+    val hasMore: Boolean get() = !deleteInProgress && rows.size < totalCount
 
     /** "N places left" from [Limits.historyWarningFrom] (SPEC D16). */
     val placesLeft: Int? get() = if (totalCount >= Limits.historyWarningFrom) (Limits.maxWorkouts - totalCount).coerceAtLeast(0) else null
@@ -62,10 +71,55 @@ data class HistoryListState(
     val canAdd: Boolean get() = loaded && totalCount < Limits.maxWorkouts
 }
 
+/** One item of the History list, with a stable [key] and a [contentType] for the lazy list. */
+@Immutable
+sealed interface HistoryItem {
+    val key: Any
+    val contentType: String
+
+    data class Day(val date: Instant) : HistoryItem {
+        override val key: Any = "day-${date.toEpochMilli()}"
+        override val contentType: String get() = "day"
+    }
+
+    /** [first] and [last] round the corners of the day's card. */
+    data class Row(val row: HistoryRow, val first: Boolean, val last: Boolean) : HistoryItem {
+        override val key: Any get() = row.id
+        override val contentType: String get() = "row"
+    }
+}
+
+/** [historyDays] flattened into lazy-list items. */
+fun historyItems(rows: List<HistoryRow>, zone: ZoneId = ZoneId.systemDefault()): List<HistoryItem> {
+    val result = ArrayList<HistoryItem>(rows.size + rows.size / 2 + 1)
+    for (day in historyDays(rows, zone)) {
+        result += HistoryItem.Day(day.date)
+        day.rows.forEachIndexed { index, row -> result += HistoryItem.Row(row, first = index == 0, last = index == day.rows.lastIndex) }
+    }
+    return result
+}
+
+/**
+ * The rows read so far: what [HistoryViewModel] pages and refreshes. [pending]: workouts deleted here whose delete
+ * is not written yet; [totalCount] still counts them, loaded or not. Kept with the rows so that the read after the
+ * delete and the end of [pending] land in one write, and the count is never off by them in between.
+ */
+private data class HistoryWindow(
+    val loaded: Boolean = false,
+    val totalCount: Int = 0,
+    val rows: List<HistoryRow> = emptyList(),
+    val pending: Set<UUID> = emptySet(),
+)
+
 /**
  * The History tab (iOS `HistoryView`, SPEC D11, D12, D16, DESIGN V9): the finished workouts by day, read a page
  * at a time; select mode with Share (N) and Delete (N); delete one; the summary for the current week, month or
- * year. Everything is read again after any change to History (an edit, a recount of records, a save).
+ * year.
+ *
+ * Paging (TECH T12): the first page, then a page after the last row on each "load more" (keyset; the rows read
+ * stay). After a change to History (an edit, a recount of records, a save, a delete) the loaded window, newest
+ * through the last row, is read again once: changes are gathered while a read runs, never cancel it, and changes
+ * to sets alone are skipped. Reads and pages take turns, so a page never lands on a stale window.
  *
  * Select All picks every finished workout, loaded or not, as on iOS (`allIDs` is every workout of the query).
  */
@@ -79,7 +133,13 @@ class HistoryViewModel(
     private val calendar: () -> CoreCalendar = { CoreCalendar.current() },
     private val now: () -> Instant = Instant::now,
 ) : ViewModel() {
-    private val pages = MutableStateFlow(1)
+    private val window = MutableStateFlow(HistoryWindow())
+
+    /** Tables changed since the last read; the initial emission names all of them. */
+    private val dirty = MutableStateFlow<Set<String>>(emptySet())
+    private val wake = Channel<Unit>(Channel.CONFLATED)
+    private val reading = Mutex()
+    private var loadingMore = false
 
     private val _mode = MutableStateFlow(HistoryMode.Records)
     val mode: StateFlow<HistoryMode> = _mode.asStateFlow()
@@ -107,22 +167,18 @@ class HistoryViewModel(
     /** Deleted here and maybe not gone from the last read yet: left out at once, as the iOS row goes at once. */
     private val deleting = MutableStateFlow<Set<UUID>>(emptySet())
 
-    private val read: Flow<HistoryListState> = combine(changes, pages) { change, count -> change to count }
-        .mapLatest { (change, count) ->
-            if (change == null) return@mapLatest null
-            HistoryListState(
-                loaded = true,
-                totalCount = store.count(),
-                rows = store.rows(count * HistoryStore.PAGE),
-                zone = calendar().zone,
-            )
-        }
-        .map { it ?: HistoryListState() }
-
-    val list: StateFlow<HistoryListState> = combine(read, deleting) { state, gone ->
-        if (gone.isEmpty()) return@combine state
+    val list: StateFlow<HistoryListState> = combine(window, deleting) { state, gone ->
+        val zone = calendar().zone
+        if (gone.isEmpty()) return@combine HistoryListState(state.loaded, state.totalCount, state.rows, zone)
         val rows = state.rows.filter { it.id !in gone }
-        state.copy(rows = rows, totalCount = state.totalCount - (state.rows.size - rows.size))
+        // While a delete is written, the count still holds all its workouts, the ones never loaded too (iOS
+        // `deleteWorkouts` changes the query at once: the count and "places left" are right at once).
+        val total = if (state.pending.isEmpty()) {
+            state.totalCount - (state.rows.size - rows.size)
+        } else {
+            (state.totalCount - state.pending.size).coerceAtLeast(rows.size)
+        }
+        HistoryListState(state.loaded, total, rows, zone, deleteInProgress = state.pending.isNotEmpty())
     }.stateIn(viewModelScope, SharingStarted.Eagerly, HistoryListState())
 
     /** Every finished workout's ID, for Select All and Delete (N) over all of History (iOS `allIDs`). */
@@ -131,6 +187,18 @@ class HistoryViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
     init {
+        viewModelScope.launch {
+            store.tableChanges().collect { tables ->
+                dirty.update { it + tables }
+                wake.trySend(Unit)
+            }
+        }
+        viewModelScope.launch {
+            for (signal in wake) {
+                val tables = dirty.getAndUpdate { emptySet() }
+                if (tables.isNotEmpty()) reading.withLock { sync(tables) }
+            }
+        }
         // Items deleted elsewhere (from the record screen) leave the selection.
         viewModelScope.launch {
             allIds.drop(1).collect { ids -> _selection.update { it.retain(ids) } }
@@ -158,12 +226,59 @@ class HistoryViewModel(
         _period.value = period
     }
 
-    /** The spinner at the end of the list came into view (iOS `shownCount += page`). */
+    /** The spinner at the end of the list came into view (iOS `shownCount += page`): the next page is added. */
     fun loadMore() {
         val state = list.value
-        if (!state.loaded || !state.hasMore) return
-        val needed = state.rows.size / HistoryStore.PAGE + 1
-        pages.update { maxOf(it, needed) }
+        if (!state.loaded || !state.hasMore || loadingMore) return
+        loadingMore = true
+        viewModelScope.launch {
+            try {
+                reading.withLock { appendPage() }
+            } finally {
+                loadingMore = false
+            }
+        }
+    }
+
+    /**
+     * Reads what [tables] changed: the first page at first, else the loaded window. [written]: a delete from here
+     * that is now written; it leaves [HistoryWindow.pending] in the same write as the rows and count read after it.
+     */
+    private suspend fun sync(tables: Set<String>, written: Set<UUID> = emptySet()) {
+        val current = window.value
+        if (!current.loaded || current.rows.isEmpty()) {
+            val count = store.count()
+            val rows = store.rows(HistoryStore.PAGE)
+            window.update { HistoryWindow(loaded = true, totalCount = count, rows = rows, pending = it.pending - written) }
+            return
+        }
+        val workoutsChanged = HistoryStore.WORKOUT in tables
+        val entriesChanged = HistoryStore.ENTRY in tables
+        if (!workoutsChanged && !entriesChanged) return
+        val rows = store.refresh(current.rows.last(), current.rows, entriesChanged)
+        // Read with the rows, so the two agree even when one write is still on its way as a later change.
+        val count = store.count()
+        window.update { HistoryWindow(loaded = true, totalCount = count, rows = rows, pending = it.pending - written) }
+    }
+
+    private suspend fun appendPage() {
+        val current = window.value
+        if (!current.loaded || current.rows.size >= current.totalCount) return
+        val last = current.rows.lastOrNull()
+        if (last == null) {
+            val count = store.count()
+            val rows = store.rows(HistoryStore.PAGE)
+            window.update { it.copy(totalCount = count, rows = rows) }
+            return
+        }
+        val page = store.rowsAfter(last, HistoryStore.PAGE)
+        if (page.isEmpty()) {
+            // Nothing after the last row: the count was ahead of the rows; a change on its way reads both again.
+            val count = store.count().coerceAtMost(current.rows.size)
+            window.update { it.copy(totalCount = count) }
+            return
+        }
+        window.update { it.copy(rows = current.rows + page) }
     }
 
     // ---- Selection (iOS selectionToolbar) ----
@@ -194,13 +309,22 @@ class HistoryViewModel(
     fun delete(ids: Collection<UUID>) {
         val gone = ids.toSet()
         deleting.update { it + gone }
+        window.update { it.copy(pending = it.pending + gone) }
         viewModelScope.launch {
             // IDs are never reused, so they stay left out; only a failed delete shows them again.
             try {
                 withContext(NonCancellable) { workouts.deleteWorkouts(gone.toList()) }
             } catch (error: Exception) {
                 deleting.update { it - gone }
+                window.update { it.copy(pending = it.pending - gone) }
                 if (error is kotlinx.coroutines.CancellationException) throw error
+                return@launch
+            }
+            // Written: the window and count read after the delete, and the end of pending, in one write.
+            try {
+                reading.withLock { sync(setOf(HistoryStore.WORKOUT, HistoryStore.ENTRY), written = gone) }
+            } finally {
+                window.update { it.copy(pending = it.pending - gone) }
             }
         }
     }

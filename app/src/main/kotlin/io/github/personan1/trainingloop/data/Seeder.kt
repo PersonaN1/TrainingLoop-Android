@@ -29,13 +29,15 @@ class Seeder(
     private val dataStore: DataStore<Preferences>,
     private val clock: () -> Instant = Instant::now,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    /** The interface language ([contentLanguage] of the application context in the app). */
+    private val currentLanguage: () -> CoreLanguage = { CoreLanguage.fromLocale() },
 ) {
     /**
      * The iOS launch order: built-in exercises first (the example templates refer to them), then the examples
      * once, then the names in the current language. Returns whether the examples had been created before this
      * launch (iOS `ExampleDeletions.hadExamplesBefore`; also what tells an update from a new install).
      */
-    suspend fun runAtLaunch(language: CoreLanguage = CoreLanguage.fromLocale()): Boolean {
+    suspend fun runAtLaunch(language: CoreLanguage = currentLanguage()): Boolean {
         addMissingBuiltins()
         val hadExamplesBefore = didSeedExamples()
         seedExamplesIfNeeded(language)
@@ -109,7 +111,7 @@ class Seeder(
      * iOS `ExampleSeeder.seedIfNeeded`: creates the example templates once, on first launch (SPEC D18). The flag
      * stays, so deleting the examples later does not bring them back. Returns true when this call created them.
      */
-    suspend fun seedExamplesIfNeeded(language: CoreLanguage = CoreLanguage.fromLocale()): Boolean =
+    suspend fun seedExamplesIfNeeded(language: CoreLanguage = currentLanguage()): Boolean =
         withContext(ioDispatcher) {
             if (didSeedExamples()) return@withContext false
             val now = clock()
@@ -131,7 +133,7 @@ class Seeder(
      * iOS `DefaultNames.relocalizeIfLanguageChanged`: example names follow the interface language, but only
      * when this device's language changes (TECH T13).
      */
-    suspend fun relocalizeIfLanguageChanged(language: CoreLanguage = CoreLanguage.fromLocale()) {
+    suspend fun relocalizeIfLanguageChanged(language: CoreLanguage = currentLanguage()) {
         if (dataStore.data.first()[DEFAULT_NAMES_LANGUAGE] == language.code) return
         relocalize(language)
         dataStore.edit { it[DEFAULT_NAMES_LANGUAGE] = language.code }
@@ -175,7 +177,7 @@ object DefaultNames {
         return byLanguage[language] ?: byLanguage.getValue(CoreLanguage.En)
     }
 
-    fun examples(language: CoreLanguage = CoreLanguage.fromLocale()): ExampleTemplates.Names = ExampleTemplates.Names(
+    fun examples(language: CoreLanguage): ExampleTemplates.Names = ExampleTemplates.Names(
         fullBody = name("fullBody", language),
         legsAndPullUps = name("legsAndPullUps", language),
         homeNoEquipment = name("homeNoEquipment", language),

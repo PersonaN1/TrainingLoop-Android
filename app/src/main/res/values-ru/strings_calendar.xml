@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Calendar tab -->
+    <string name="calendar_today">Сегодня</string>
+    <string name="calendar_new_session">Новое занятие</string>
+    <string name="calendar_previous_month">Предыдущий месяц</string>
+    <string name="calendar_next_month">Следующий месяц</string>
+    <string name="calendar_legend_open">Что значат точки</string>
+    <string name="calendar_no_workouts_day">В этот день тренировок не было.</string>
+    <string name="calendar_nothing_planned">Ничего не запланировано.</string>
+    <string name="calendar_add_session">Добавить занятие</string>
+
+    <!-- Legend -->
+    <string name="calendar_legend_title">Точки в календаре</string>
+    <string name="calendar_legend_done">Все занятия проведены или была тренировка в день без занятий.</string>
+    <string name="calendar_legend_partial">Проведено частично или занятие перенесено.</string>
+    <string name="calendar_legend_missed">День прошёл, ни одно занятие не проведено.</string>
+    <string name="calendar_legend_planned">Занятия впереди. Сегодня кружок держится до конца дня.</string>
+    <string name="calendar_close">Закрыть</string>
+
+    <!-- Statuses and marks -->
+    <string name="calendar_status_done">проведено</string>
+    <string name="calendar_status_missed">пропущено</string>
+    <string name="calendar_status_moved">перенесено</string>
+    <string name="calendar_status_moved_to">перенесено → %1$s</string>
+    <string name="calendar_status_planned">запланировано</string>
+    <string name="calendar_mark_partial">частично</string>
+
+    <!-- Rows -->
+    <string name="calendar_from">от %1$s</string>
+    <string name="calendar_no_template_detail">без шаблона</string>
+    <string name="calendar_template_deleted_detail">шаблон удалён</string>
+    <string name="calendar_moved_session">Перенесённое занятие</string>
+    <string name="calendar_workout_without_session">Тренировка без занятия</string>
+
+    <!-- Start on another day -->
+    <string name="calendar_move_title">Перенести на сегодня?</string>
+    <string name="calendar_move_message">Занятие «%1$s» стоит на %2$s — если начать сейчас, оно будет перенесено на сегодня.</string>
+
+    <!-- Session -->
+    <string name="calendar_date">Дата</string>
+    <string name="calendar_time">Время</string>
+    <string name="calendar_start_time">Начало</string>
+    <string name="calendar_name">Название</string>
+    <string name="calendar_template">Шаблон</string>
+    <string name="calendar_no_template">Без шаблона</string>
+    <string name="calendar_template_deleted">Шаблон удалён</string>
+    <string name="calendar_template_deleted_footer">Шаблон удалён. «Старт» начнёт свободную тренировку с этим названием; если шаблон вернётся, занятие снова привяжется к нему.</string>
+    <string name="calendar_exercises">Упражнения</string>
+    <string name="calendar_exercises_minutes">Состав · ~%1$d мин</string>
+    <string name="calendar_no_exercises">Нет упражнений</string>
+    <string name="calendar_delete_session">Удалить занятие</string>
+    <string name="calendar_delete_title">Удалить это занятие?</string>
+    <string name="calendar_delete_message">Тренировки в Истории останутся.</string>
+    <string name="calendar_delete_following">Удалить это и следующие такие же</string>
+    <plurals name="calendar_delete_count">
+        <item quantity="one">Удалить %1$d занятие?</item>
+        <item quantity="few">Удалить %1$d занятия?</item>
+        <item quantity="many">Удалить %1$d занятий?</item>
+        <item quantity="other">Удалить %1$d занятия?</item>
+    </plurals>
+    <string name="calendar_delete_following_message">Это и следующие занятия (%1$s, тот же шаблон). Тренировки в Истории останутся.</string>
+
+    <!-- New session -->
+    <string name="calendar_without_template_footer">Без шаблона «Старт» начнёт свободную тренировку с этим названием.</string>
+    <string name="calendar_repeat">Повторять</string>
+    <string name="calendar_weeks">Недель</string>
+    <string name="calendar_repeat_footer" tools:ignore="PluralsCandidate">Каждое занятие правится отдельно. Всего: %1$d, последнее — %2$s</string>
+    <string name="calendar_add">Добавить</string>
+    <string name="calendar_limit_title">Достигнут предел занятий</string>
+    <string name="calendar_limit_message" tools:ignore="PluralsCandidate">Можно хранить до %1$d занятий. Удалите старые, чтобы добавить новые.</string>
+    <string name="calendar_count_title">Засчитать тренировку за это занятие?</string>
+    <string name="calendar_count">Засчитать</string>
+    <string name="calendar_not_now">Не сейчас</string>
+    <string name="calendar_count_message">В этот день была тренировка «%1$s».</string>
+
+    <!-- Week on Workouts -->
+    <string name="calendar_next_week">Следующая неделя</string>
+    <string name="calendar_previous_week">Предыдущая неделя</string>
+</resources>

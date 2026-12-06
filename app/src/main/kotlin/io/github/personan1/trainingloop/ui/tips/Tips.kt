@@ -13,7 +13,7 @@ import io.github.personan1.trainingloop.ui.LocalAppContainer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/** The tips of one screen: ask [visible] what to show, report events with [dismiss]. */
+/** The tips of one screen: ask [visible] / [visibleAll] what to show, report events with the other functions. */
 @Stable
 class Tips internal constructor(
     private val state: TipsState?,
@@ -23,10 +23,24 @@ class Tips internal constructor(
     /** The first eligible of [candidates], or null. Nothing shows until the stored state is read, so no tip flashes. */
     fun visible(vararg candidates: Tip): Tip? = state?.let { s -> candidates.firstOrNull(s::isEligible) }
 
+    /** Every eligible tip of [candidates], in their order: a list section of tip cards (iOS `TipView`s in a row). */
+    fun visibleAll(vararg candidates: Tip): List<Tip> = state?.let { s -> candidates.filter(s::isEligible) }.orEmpty()
+
     /** The close button, tapping outside a popup, or the action the tip speaks about. */
     fun dismiss(tip: Tip) {
-        if (state?.let { tip.id in it.dismissed } == true) return
+        if (state?.isDone(tip) == true) return
         scope.launch { store.dismiss(tip) }
+    }
+
+    /** A template preview opened (iOS `TemplateActionsTip.openedTemplate = true`). */
+    fun openedTemplate() {
+        if (state?.openedTemplate == true) return
+        scope.launch { store.openedTemplate() }
+    }
+
+    /** Settings > Show Tips Again (iOS `TipsSetup.showAgain`). The caller then shows the Workouts tab. */
+    fun showAgain() {
+        scope.launch { store.showAgain() }
     }
 }
 

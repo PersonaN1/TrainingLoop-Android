@@ -52,6 +52,7 @@ import io.github.personan1.trainingloop.core.TemplateExercise
 import io.github.personan1.trainingloop.core.TemplateItem
 import io.github.personan1.trainingloop.core.TextExport
 import io.github.personan1.trainingloop.core.WeightUnit
+import io.github.personan1.trainingloop.tips.Tip
 import io.github.personan1.trainingloop.ui.common.ExerciseLookup
 import io.github.personan1.trainingloop.ui.common.TextShare
 import io.github.personan1.trainingloop.ui.common.TemplateFormat
@@ -65,6 +66,8 @@ import io.github.personan1.trainingloop.ui.components.MinRowHeight
 import io.github.personan1.trainingloop.ui.components.TitledScreenScaffold
 import io.github.personan1.trainingloop.ui.exercises.BothSidesBadge
 import io.github.personan1.trainingloop.ui.navigation.AppNavigator
+import io.github.personan1.trainingloop.ui.tips.TipPopup
+import io.github.personan1.trainingloop.ui.tips.rememberTips
 import java.util.UUID
 
 /** A template read-only (iOS `TemplatePreviewView`, DESIGN V6): ✎ and ⋯ on top, "Start" pinned at the bottom. */
@@ -76,6 +79,9 @@ fun TemplatePreviewScreen(templateId: UUID, navigator: AppNavigator) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val starter = rememberWorkoutStarter()
     LaunchedEffect(viewModel) { viewModel.closeEvents.collect { navigator.back() } }
+    // iOS TemplateActionsTip.openedTemplate; StartTip is a popup on Start, done once the workout starts here.
+    val tips = rememberTips()
+    LaunchedEffect(Unit) { tips.openedTemplate() }
 
     when (val current = state) {
         TemplatePreviewState.Loading -> Box(Modifier.fillMaxSize())
@@ -85,7 +91,12 @@ fun TemplatePreviewScreen(templateId: UUID, navigator: AppNavigator) {
             onEdit = { navigator.editTemplate(templateId) },
             onDuplicate = viewModel::duplicate,
             onDelete = viewModel::requestDelete,
-            onStart = { starter.startTemplate(templateId) },
+            startTip = tips.visible(Tip.Start),
+            onCloseStartTip = { tips.dismiss(Tip.Start) },
+            onStart = {
+                tips.dismiss(Tip.Start)
+                starter.startTemplate(templateId)
+            },
         )
     }
 
@@ -110,6 +121,8 @@ private fun PreviewContent(
     onEdit: () -> Unit,
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
+    startTip: Tip?,
+    onCloseStartTip: () -> Unit,
     onStart: () -> Unit,
 ) {
     val template = state.template
@@ -147,7 +160,7 @@ private fun PreviewContent(
                 }
             }
         },
-        bottomBar = { StartBar(onStart) },
+        bottomBar = { StartBar(startTip, onCloseStartTip, onStart) },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -247,23 +260,21 @@ internal fun Modifier.stripeIf(stripe: Boolean, isFirst: Boolean = false, isLast
     if (stripe) supersetStripe(MaterialTheme.colorScheme.primary, isFirst, isLast) else this
 
 @Composable
-private fun StartBar(onStart: () -> Unit) {
+private fun StartBar(tip: Tip?, onCloseTip: () -> Unit, onStart: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.background) {
-        Button(
-            onClick = onStart,
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(16.dp)
-                .heightIn(min = 48.dp),
-        ) {
-            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(
-                stringResource(R.string.action_start),
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(start = 8.dp),
-                color = Color.Unspecified,
-            )
+        Box(modifier = Modifier.navigationBarsPadding().padding(16.dp)) {
+            // iOS `.popoverTip(startTip, arrowEdge: .bottom)`: the popup above the button, pointing down at it.
+            TipPopup(tip = tip, onDismiss = onCloseTip, below = false) {
+                Button(onClick = onStart, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text(
+                        stringResource(R.string.action_start),
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(start = 8.dp),
+                        color = Color.Unspecified,
+                    )
+                }
+            }
         }
     }
 }

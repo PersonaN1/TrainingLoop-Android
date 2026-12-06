@@ -3,11 +3,13 @@ package io.github.personan1.trainingloop.ui.workout
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -44,12 +47,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -60,9 +70,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.personan1.trainingloop.R
-import io.github.personan1.trainingloop.ui.LocalAppContainer
 import io.github.personan1.trainingloop.core.ActiveWorkout
 import io.github.personan1.trainingloop.core.WeightUnit
+import io.github.personan1.trainingloop.tips.Tip
+import io.github.personan1.trainingloop.ui.LocalAppContainer
 import io.github.personan1.trainingloop.ui.common.ExerciseLookup
 import io.github.personan1.trainingloop.ui.common.TemplateFormat
 import io.github.personan1.trainingloop.ui.common.appViewModel
@@ -76,20 +87,10 @@ import io.github.personan1.trainingloop.ui.exercises.ExercisePickerScreen
 import io.github.personan1.trainingloop.ui.navigation.ExercisePickerMode
 import io.github.personan1.trainingloop.ui.templates.supersetStripe
 import io.github.personan1.trainingloop.ui.templates.tabular
-import io.github.personan1.trainingloop.workout.WorkoutController
-import io.github.personan1.trainingloop.workout.WorkoutUiState
-import io.github.personan1.trainingloop.tips.Tip
 import io.github.personan1.trainingloop.ui.tips.TipCard
 import io.github.personan1.trainingloop.ui.tips.rememberTips
-import androidx.compose.foundation.gestures.animateScrollBy
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
+import io.github.personan1.trainingloop.workout.WorkoutController
+import io.github.personan1.trainingloop.workout.WorkoutUiState
 import java.util.UUID
 
 /**
@@ -176,6 +177,7 @@ private fun WorkoutContent(
         nextScroll.centreIfHidden(nextSetId, listState)
     }
 
+    val focusManager = LocalFocusManager.current
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -203,7 +205,8 @@ private fun WorkoutContent(
                     }
                 },
                 actions = {
-                    TextButton(onClick = viewModel::finish) {
+                    // A weight or reps field keeps the keyboard up otherwise, over the summary's Save.
+                    TextButton(onClick = { focusManager.clearFocus(); viewModel.finish() }) {
                         Text(stringResource(R.string.workout_finish), fontWeight = FontWeight.SemiBold)
                     }
                 },

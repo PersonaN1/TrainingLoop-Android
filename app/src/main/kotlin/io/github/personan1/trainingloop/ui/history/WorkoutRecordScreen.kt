@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.personan1.trainingloop.R
@@ -59,6 +60,7 @@ import io.github.personan1.trainingloop.data.EntryWithSets
 import io.github.personan1.trainingloop.data.WorkoutWithEntries
 import io.github.personan1.trainingloop.data.entryGroups
 import io.github.personan1.trainingloop.data.recordCount
+import io.github.personan1.trainingloop.ui.calendar.PlanColors
 import io.github.personan1.trainingloop.ui.common.ExerciseLookup
 import io.github.personan1.trainingloop.ui.common.appViewModel
 import io.github.personan1.trainingloop.ui.common.integerText
@@ -291,10 +293,13 @@ private fun LazyListScope.sessionItems(
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.weight(1f),
                         )
+                        // Weighted too, so a long "moved from …" never squeezes the title to a letter column.
                         Text(
                             detail,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (linked.moved) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (linked.moved) PlanColors.partial else MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                     }
                 }

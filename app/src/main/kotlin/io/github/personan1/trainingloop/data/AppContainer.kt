@@ -7,16 +7,21 @@ import io.github.personan1.trainingloop.workout.WorkoutController
 import io.github.personan1.trainingloop.workout.WorkoutService
 import io.github.personan1.trainingloop.workout.WorkoutSignalEffects
 import io.github.personan1.trainingloop.workout.WorkoutSignalPlayer
+import io.github.personan1.trainingloop.core.CoreLanguage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 private val Context.settingsDataStore by preferencesDataStore(name = "settings")
 
@@ -36,7 +41,7 @@ class AppContainer(context: Context, val scope: CoroutineScope) {
     val templates = TemplateRepository(database)
     val sessions = SessionRepository(database)
 
-    private val seeder = Seeder(database, appContext.settingsDataStore)
+    private val seeder = Seeder(database, appContext.settingsDataStore, currentLanguage = { appContext.contentLanguage() })
 
     /**
      * Launch-time seeding, as iOS does when the container is created: built-in exercises, the example templates
@@ -52,6 +57,29 @@ class AppContainer(context: Context, val scope: CoroutineScope) {
         } catch (e: Exception) {
             Log.e(TAG, "Launch seeding failed", e)
             null
+        }
+    }
+
+    /** One relocalization at a time: two quick locale changes end in the last language. */
+    private val relocalizing = Mutex()
+
+    /**
+     * The interface language changed while the process lives (device language, or a per-app language that
+     * recreates the activities without restarting the process): the example template names follow it, as they
+     * do at launch ([Seeder.relocalizeIfLanguageChanged], iOS `DefaultNames`). Waits for launch seeding first.
+     * [language] is the resolved language of the app's strings ([contentLanguage]), not the first device locale.
+     * A no-op when the stored language is already [language], so it is safe to call on every configuration change.
+     */
+    fun onLanguageChanged(language: CoreLanguage): Job = scope.launch {
+        initialization.await()
+        relocalizing.withLock {
+            try {
+                seeder.relocalizeIfLanguageChanged(language)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Relocalizing the example names failed", e)
+            }
         }
     }
 

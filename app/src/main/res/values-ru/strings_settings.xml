@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Workout -->
+    <string name="settings_group_workout">Тренировка</string>
+    <string name="settings_units">Единицы</string>
+    <string name="settings_unit_kilograms">Килограммы</string>
+    <string name="settings_unit_pounds">Фунты</string>
+    <string name="settings_default_rest">Отдых по умолчанию</string>
+    <string name="settings_auto_start_rest">Запускать отдых после подхода</string>
+
+    <!-- Sound and haptics -->
+    <string name="settings_group_sound">Звук и вибрация</string>
+    <string name="settings_sounds">Звуки</string>
+    <string name="settings_sound_off">Выкл</string>
+    <string name="settings_sound_glass">Стекло</string>
+    <string name="settings_sound_marimba">Маримба</string>
+    <string name="settings_sound_note">Нота</string>
+    <string name="settings_vibration">Вибрация</string>
+    <string name="settings_voice_prompts">Голосовые подсказки</string>
+    <string name="settings_ignore_silent_mode">Игнорировать беззвучный режим</string>
+    <string name="settings_sound_footer">Во время звонка сигналы не воспроизводятся. Если звуки выключены или беззвучный режим не игнорируется, о конце отдыха придёт уведомление.</string>
+
+    <!-- Display -->
+    <string name="settings_group_display">Экран</string>
+    <string name="settings_show_on_lock_screen">Показывать на экране блокировки</string>
+    <string name="settings_keep_screen_on">Не гасить экран</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_system">Системная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_week_on_workouts">Календарь в «Тренировках»</string>
+    <string name="settings_display_footer">Неделя вверху вкладки «Тренировки». Вкладка «Календарь» остаётся в любом случае.</string>
+
+    <!-- Exercises -->
+    <string name="settings_group_exercises">Упражнения</string>
+    <string name="settings_hidden_exercises">Скрытые упражнения</string>
+    <string name="settings_archive">Архив</string>
+    <string name="settings_hidden_empty">Скрытых упражнений нет</string>
+    <string name="settings_archive_empty">Архив пуст</string>
+    <string name="settings_action_show">Показать</string>
+    <string name="settings_action_restore">Вернуть</string>
+
+    <!-- About -->
+    <string name="settings_group_about">О приложении</string>
+    <string name="settings_privacy">Конфиденциальность</string>
+    <string name="settings_support">Поддержка</string>
+    <string name="settings_telegram">Написать в Telegram</string>
+    <string name="settings_show_tips_again">Показать подсказки снова</string>
+    <string name="settings_licenses">Лицензии открытого ПО</string>
+    <string name="settings_licenses_title">Шрифт Nunito</string>
+    <string name="settings_version">Версия</string>
+    <string name="settings_version_value">%1$s (%2$d)</string>
+</resources>

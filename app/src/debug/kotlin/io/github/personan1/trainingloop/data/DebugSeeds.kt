@@ -35,7 +35,8 @@ import kotlinx.coroutines.launch
  * - `fullHistory`: History filled to [Limits.maxWorkouts] (3000 workouts, about 60k sets) for the speed check (TECH T12).
  * - `timedHistory`: half a year of reps in a set time (SPEC D27).
  * - `sampleSchedule`: sessions around today in every state (after `sampleHistory`).
- * - `hideTips` / `showAllTips`: placeholders for the iOS `-hideTips` / `-showAllTips`; the app has no tips yet.
+ * - `hideTips` / `showAllTips` (iOS `-hideTips` / `-showAllTips`) are not seeds: `TipsStore.applyLaunchExtras` reads
+ *   them in every build.
  *
  * Each history seed does nothing once History has workouts, the schedule seed once there are sessions, so a
  * relaunch with the same extras changes nothing. Only one history seed runs: full, else timed, else sample.
@@ -46,8 +47,6 @@ object DebugSeeds {
     const val FULL_HISTORY = "fullHistory"
     const val TIMED_HISTORY = "timedHistory"
     const val SAMPLE_SCHEDULE = "sampleSchedule"
-    const val HIDE_TIPS = "hideTips"
-    const val SHOW_ALL_TIPS = "showAllTips"
 
     private const val TAG = "DebugSeeds"
 
@@ -57,11 +56,9 @@ object DebugSeeds {
         val fullHistory: Boolean = false,
         val timedHistory: Boolean = false,
         val sampleSchedule: Boolean = false,
-        val hideTips: Boolean = false,
-        val showAllTips: Boolean = false,
     ) {
         val any: Boolean
-            get() = sampleHistory || fullHistory || timedHistory || sampleSchedule || hideTips || showAllTips
+            get() = sampleHistory || fullHistory || timedHistory || sampleSchedule
 
         companion object {
             fun from(intent: Intent?): Requests {
@@ -71,8 +68,6 @@ object DebugSeeds {
                     fullHistory = flag(FULL_HISTORY),
                     timedHistory = flag(TIMED_HISTORY),
                     sampleSchedule = flag(SAMPLE_SCHEDULE),
-                    hideTips = flag(HIDE_TIPS),
-                    showAllTips = flag(SHOW_ALL_TIPS),
                 )
             }
         }
@@ -122,9 +117,6 @@ object DebugSeeds {
                 insertSampleHistory(database, calendar, now)?.let { refreshRecords(it) }
         }
         if (requests.sampleSchedule) insertSampleSchedule(database, calendar, now)
-        if (requests.hideTips || requests.showAllTips) {
-            Log.i(TAG, "hideTips / showAllTips: no tips in this build yet")
-        }
     }
 
     // ---- Sample history (iOS SampleHistory) ----

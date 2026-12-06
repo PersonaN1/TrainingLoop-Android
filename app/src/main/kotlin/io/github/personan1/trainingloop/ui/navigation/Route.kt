@@ -81,4 +81,24 @@ sealed interface Route {
     /** iOS `TemplateEditorView(record:)`: edits a finished workout; a null [workoutId] adds a past workout. */
     @Serializable
     data class RecordEditor(val workoutId: String? = null) : Route
+
+    // ---- Calendar (ui/calendar, SPEC D26) ----
+
+    /** iOS `SessionView`: a planned session, pushed from the Calendar tab. */
+    @Serializable
+    data class Session(val sessionId: String) : Route
+
+    /** iOS `SessionEditorView` ("New Session") for the day with `CalendarDay.key` [dayKey]. */
+    @Serializable
+    data class SessionEditor(val dayKey: Int) : Route
+
+    // ---- Settings (ui/settings) ----
+
+    /** iOS `HiddenExercisesView`: hidden built-in exercises, to show again. */
+    @Serializable
+    data object HiddenExercises : Route
+
+    /** iOS `ArchivedExercisesView`: archived custom exercises, to restore. */
+    @Serializable
+    data object ArchivedExercises : Route
 }
