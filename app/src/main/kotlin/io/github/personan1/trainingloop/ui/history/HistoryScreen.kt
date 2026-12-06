@@ -3,7 +3,13 @@ package io.github.personan1.trainingloop.ui.history
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.DraggableState
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.animation.core.animate
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +21,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -30,13 +36,12 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +51,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -57,6 +72,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.personan1.trainingloop.R
@@ -77,6 +95,8 @@ import io.github.personan1.trainingloop.ui.templates.tabular
 import io.github.personan1.trainingloop.ui.tips.TipCard
 import io.github.personan1.trainingloop.ui.tips.rememberTips
 import java.util.UUID
+import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
@@ -227,23 +247,34 @@ private fun RecordsList(
     onLoadMore: () -> Unit,
 ) {
     val resources = uiResources()
-    val days = remember(list) { list.days }
+    // Built once for the list: formatters are slow to build, rows come and go on every fling.
+    val format = remember(resources, resources.configuration) { HistoryListFormat(resources) }
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    // One swipe and one long-press menu for the whole list, instead of their state in every row.
+    val swipe = remember(scope, density) { RowSwipe(scope, density) }
+    var menuFor by remember { mutableStateOf<UUID?>(null) }
+    val deleteIcon = rememberVectorPainter(Icons.Default.Delete)
+    val swipeColors = SwipeColors(MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.onError, MaterialTheme.colorScheme.surfaceContainerLow)
+    val listPadding = 16.dp
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .onSizeChanged { swipe.width = (it.width - with(density) { (listPadding * 2).toPx() }).coerceAtLeast(0f) },
             contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
+                start = listPadding,
+                end = listPadding,
                 top = padding.calculateTopPadding() + 8.dp,
                 bottom = padding.calculateBottomPadding() + 24.dp,
             ),
         ) {
-            item(key = "mode") { header() }
+            item(key = "mode", contentType = "mode") { header() }
             if (tip != null && list.rows.isNotEmpty()) {
-                item(key = "tip") { TipCard(tip, onClose = onCloseTip, modifier = Modifier.padding(top = 16.dp)) }
+                item(key = "tip", contentType = "tip") { TipCard(tip, onClose = onCloseTip, modifier = Modifier.padding(top = 16.dp)) }
             }
             list.placesLeft?.let { left ->
-                item(key = "limit") {
+                item(key = "limit", contentType = "limit") {
                     GroupedRow(first = true, last = true, modifier = Modifier.padding(top = 16.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -259,26 +290,33 @@ private fun RecordsList(
                     }
                 }
             }
-            for (day in days) {
-                item(key = "day-${day.date.toEpochMilli()}", contentType = "day") { SectionTitle(HistoryFormat.day(resources, day.date)) }
-                itemsIndexed(day.rows, key = { _, row -> row.id }, contentType = { _, _ -> "row" }) { index, row ->
-                    GroupedRow(first = index == 0, last = index == day.rows.lastIndex) {
-                        SwipeToDeleteRow(enabled = !selecting, onDelete = { onDelete(row.id) }) {
+            items(list.items, key = { it.key }, contentType = { it.contentType }) { item ->
+                when (item) {
+                    is HistoryItem.Day -> SectionTitle(remember(item.date, format) { format.day(item.date) })
+                    is HistoryItem.Row -> {
+                        val row = item.row
+                        GroupedRow(first = item.first, last = item.last) {
                             HistoryRowView(
                                 row = row,
                                 lookup = lookup,
                                 unit = unit,
+                                format = format,
                                 selecting = selecting,
                                 selected = row.id in selected,
-                                onClick = { onOpen(row.id) },
-                                onDelete = { onDelete(row.id) },
+                                menuOpen = !selecting && menuFor == row.id,
+                                swipe = swipe,
+                                deleteIcon = deleteIcon,
+                                colors = swipeColors,
+                                onClick = onOpen,
+                                onMenu = { menuFor = it },
+                                onDelete = onDelete,
                             )
                         }
                     }
                 }
             }
             if (list.hasMore) {
-                item(key = "more") {
+                item(key = "more", contentType = "more") {
                     LaunchedEffect(list.rows.size) { onLoadMore() }
                     Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
@@ -324,32 +362,52 @@ private fun EmptyHistory(modifier: Modifier = Modifier) {
     }
 }
 
-/** The iOS swipe: a swipe to the left asks "Delete this workout?" and springs back. */
-@Composable
-private fun SwipeToDeleteRow(enabled: Boolean, onDelete: () -> Unit, content: @Composable () -> Unit) {
-    val state = rememberSwipeToDismissBoxState()
-    LaunchedEffect(state.currentValue) {
-        if (state.currentValue == SwipeToDismissBoxValue.EndToStart) {
-            onDelete()
-            state.reset()
+/** The swipe's colours: red under the row with the white bin, the row's own background over it. */
+@Immutable
+private data class SwipeColors(val background: Color, val icon: Color, val row: Color)
+
+/**
+ * The iOS swipe for the whole list: a swipe to the left asks "Delete this workout?" and springs back. One row
+ * swipes at a time, so one offset is shared; rows read it only in layout and drawing, so a swipe recomposes
+ * nothing. Thresholds as Material's `SwipeToDismissBox`: 56 dp or a fling of 125 dp/s.
+ */
+@Stable
+private class RowSwipe(private val scope: CoroutineScope, density: Density) {
+    /** The row being swiped or springing back. */
+    private var id: UUID? by mutableStateOf(null)
+    private var offset by mutableFloatStateOf(0f)
+
+    /** A row's width: the list's, less its side padding. */
+    var width = 0f
+    private val threshold = with(density) { 56.dp.toPx() }
+    private val velocityThreshold = with(density) { 125.dp.toPx() }
+
+    val state = DraggableState { delta -> if (id != null) offset = (offset + delta).coerceIn(-width, 0f) }
+
+    /** The row's offset, `<= 0`: read it in layout or drawing only. */
+    fun offsetOf(rowId: UUID): Float = if (id == rowId) offset else 0f
+
+    fun begin(rowId: UUID) {
+        if (id != rowId) {
+            id = rowId
+            offset = 0f
         }
     }
-    SwipeToDismissBox(
-        state = state,
-        enableDismissFromStartToEnd = false,
-        gesturesEnabled = enabled,
-        backgroundContent = {
-            // Only while swiping: always drawn, the red shows through the antialiased round corners of the card.
-            if (state.dismissDirection == SwipeToDismissBoxValue.Settled) return@SwipeToDismissBox
-            Box(
-                modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.error).padding(horizontal = 24.dp),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.onError)
+
+    fun end(velocity: Float, onDelete: (UUID) -> Unit) {
+        val rowId = id ?: return
+        if (offset < 0f && (offset <= -threshold || velocity <= -velocityThreshold)) onDelete(rowId)
+        scope.launch {
+            // A new drag (user input) takes over from the spring.
+            state.drag(MutatePriority.Default) {
+                var last = offset
+                animate(last, 0f) { value, _ ->
+                    dragBy(value - last)
+                    last = value
+                }
             }
-        },
-        content = { Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, content = content) },
-    )
+        }
+    }
 }
 
 /** Name and 🏆, "18:05 · 52 min · 4,220 kg", "Squat, Bench Press, Ro… +2" (iOS `HistoryView.row`). */
@@ -359,28 +417,57 @@ private fun HistoryRowView(
     row: HistoryRow,
     lookup: ExerciseLookup,
     unit: WeightUnit,
+    format: HistoryListFormat,
     selecting: Boolean,
     selected: Boolean,
-    onClick: () -> Unit,
-    onDelete: () -> Unit,
+    menuOpen: Boolean,
+    swipe: RowSwipe,
+    deleteIcon: Painter,
+    colors: SwipeColors,
+    onClick: (UUID) -> Unit,
+    onMenu: (UUID?) -> Unit,
+    onDelete: (UUID) -> Unit,
 ) {
     val resources = uiResources()
-    var menuOpen by rememberSaveable(row.id) { mutableStateOf(false) }
     val delete = stringResource(R.string.action_delete)
-    val names = row.exerciseIds.map { lookup.name(it, resources) }
-    Box {
+    val names = remember(row.exerciseIds, lookup) { row.exerciseIds.map { lookup.name(it, resources) } }
+    val meta = remember(row, unit, format) { format.meta(row, unit) }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Box(
+        Modifier.drawBehind {
+            // Only while swiping: always drawn, the red shows through the antialiased round corners of the card.
+            if (swipe.offsetOf(row.id) == 0f) return@drawBehind
+            drawRect(colors.background)
+            val icon = 24.dp.toPx()
+            val inset = 24.dp.toPx()
+            val x = if (rtl) inset else size.width - inset - icon
+            translate(x, (size.height - icon) / 2) {
+                with(deleteIcon) { draw(Size(icon, icon), colorFilter = ColorFilter.tint(colors.icon)) }
+            }
+        },
+    ) {
         Row(
             modifier = Modifier
+                .offset { IntOffset(swipe.offsetOf(row.id).roundToInt().let { if (rtl) -it else it }, 0) }
+                .background(colors.row)
+                .draggable(
+                    state = swipe.state,
+                    orientation = Orientation.Horizontal,
+                    enabled = !selecting,
+                    reverseDirection = rtl,
+                    onDragStarted = { swipe.begin(row.id) },
+                    onDragStopped = { velocity -> swipe.end(velocity, onDelete) },
+                )
                 .fillMaxWidth()
                 .combinedClickable(
                     role = if (selecting) Role.Checkbox else Role.Button,
-                    onClick = onClick,
-                    onLongClick = if (selecting) null else ({ menuOpen = true }),
+                    onClick = { onClick(row.id) },
+                    onLongClick = if (selecting) null else ({ onMenu(row.id) }),
                     onLongClickLabel = if (selecting) null else delete,
                 )
                 .semantics(mergeDescendants = true) {
                     if (selecting) this.selected = selected
-                    if (!selecting) customActions = listOf(CustomAccessibilityAction(delete) { onDelete(); true })
+                    if (!selecting) customActions = listOf(CustomAccessibilityAction(delete) { onDelete(row.id); true })
                 }
                 .heightIn(min = MinRowHeight)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
@@ -411,7 +498,7 @@ private fun HistoryRowView(
                     }
                 }
                 Text(
-                    HistoryFormat.meta(resources, row, unit),
+                    meta,
                     style = MaterialTheme.typography.bodyMedium.tabular(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -434,15 +521,18 @@ private fun HistoryRowView(
                 }
             }
         }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-            DropdownMenuItem(
-                text = { Text(delete, color = MaterialTheme.colorScheme.error) },
-                leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-                onClick = {
-                    menuOpen = false
-                    onDelete()
-                },
-            )
+        // The list's one menu, shown in the row it belongs to.
+        if (menuOpen) {
+            DropdownMenu(expanded = true, onDismissRequest = { onMenu(null) }) {
+                DropdownMenuItem(
+                    text = { Text(delete, color = MaterialTheme.colorScheme.error) },
+                    leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                    onClick = {
+                        onMenu(null)
+                        onDelete(row.id)
+                    },
+                )
+            }
         }
     }
 }

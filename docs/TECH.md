@@ -58,13 +58,34 @@ Each Swift file in `TrainingLoopCore` has a Kotlin file with the same name, and 
   (callbacks), so the workout overlay, which is not a route, can host them too; the picker shows the editor for
   "Create Exercise" itself.
 - **Strings.** One file pair per area: `values/strings_<area>.xml` and `values-ru/strings_<area>.xml`
-  (`common`, `templates`, `exercises`, `detail`, `workout`, `history`), texts copied from the iOS `Localizable.xcstrings`. Enum titles and
+  (`common`, `templates`, `exercises`, `detail`, `workout`, `history`, `calendar`, `settings`, `tips`), texts copied from the iOS `Localizable.xcstrings`. Enum titles and
   value formatting (weight in the chosen unit, seconds, reps in a set time, set texts) are helpers in `ui/common`.
 - **iOS swipe actions** become a long-press menu plus TalkBack custom actions; selection mode uses `ListSelection`,
   `SelectionBottomBar` and `HideBottomBarWhile`.
 - **Tips.** iOS TipKit tips are ported as in SetLoop-Android: `tips/Tips.kt` (`Tip`, `TipsState` with the iOS
-  `@Parameter` rules), `tips/TipsStore.kt` (its own Preferences DataStore, `tips`), `ui/tips` (`rememberTips()`,
-  `TipCard` for a tip row in a list, `TipPopup` for a `popoverTip`). Ported so far: the Exercises tips
-  (`ExerciseStats`, done once a detail screen opens; `MergeExercises` on Select after it; `ExerciseTypes` on the
-  type picker; `ShareHistory` at the top of History, done on export or Select). The templates and workout tips and Settings > Show Tips Again (`TipsStore.showAgain`)
-  come with their screens.
+  `@Parameter` rules `statsTipDone`, `introDone`, `openedTemplate`), `tips/TipsStore.kt` (its own Preferences
+  DataStore, `tips`; one store per process), `ui/tips` (`rememberTips()`, `TipCard` / `TipCards` for tip rows in a
+  list, `TipPopup` for a `popoverTip`). All 11 iOS tips are ported, each where iOS shows it: `TemplatesIntro`,
+  `TemplateActions` and `WeekToggle` stacked under Start Free Workout (`Tips.visibleAll`), `Start` as a popup on the
+  template preview, `CalendarLegend` under the month (done by ⓘ), the Exercises and History tips. Flipping Settings
+  → "Calendar on Workouts" closes `WeekToggle`; Show Tips Again resets every tip and opens the Workouts tab. The
+  launch extras `hideTips` / `showAllTips` (iOS launch arguments, every build) are applied in `MainActivity` by
+  `TipsStore.applyLaunchExtras`; the override lives in memory only.
+- **Calendar (SPEC D26).** `ui/calendar`: `ScheduleStore` combines sessions, finished workouts and templates into a
+  `ScheduleSnapshot` (statuses, dot marks, day contents) for `CalendarScreen` (month), `WeekPlanSection` (the week
+  strip at the top of the Workouts tab while `showWeekOnWorkouts` is on), `SessionScreen` (`Route.Session`) and
+  `SessionEditorScreen` ("New Session", the full-screen `Route.SessionEditor`, keyed by `CalendarDay.key`). Other
+  tabs show a day with `AppNavigator.showCalendarDay(day, request)`: it switches to the Calendar tab, pops it to
+  its root and leaves the day in the NavHost's `CalendarDayRequest`, which the Calendar screen consumes. The week
+  strip and a record's session row use it.
+- **Settings.** `ui/settings/SettingsScreen` saves every change through `AppSettings` at once. Theme is applied by
+  `TrainingLoopApp` (`TrainingLoopTheme(theme)`, system-bar icons follow it), which waits for the stored settings
+  before drawing. Hidden / Archived exercises are `Route.HiddenExercises` / `Route.ArchivedExercises`
+  (`RestoreExercisesScreen`). A device or per-app language change calls `AppContainer.onLanguageChanged`, which
+  renames the untouched example templates (`Seeder.relocalizeIfLanguageChanged`). The language is the one Android
+  resolved for the app's strings (`Context.contentLanguage()`, the `content_language` resource; iOS
+  `Bundle.main.preferredLocalizations.first`), never the first device locale: with [uk, ru] both are Russian.
+  `localeFilters` keeps only en/ru resources, so library translations can't pull the resolution to another language.
+- **History paging (TECH T12).** `HistoryViewModel` keeps a keyset window (`WorkoutDao.finishedPageAfter`,
+  `finishedThrough`, `entrySummariesThrough`): "load more" appends a page, a database change re-reads the loaded
+  window once (changed tables gathered behind a conflated channel; `workout_set`-only changes are skipped).

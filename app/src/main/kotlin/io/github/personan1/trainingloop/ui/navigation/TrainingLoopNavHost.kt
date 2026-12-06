@@ -17,9 +17,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import androidx.compose.ui.res.stringResource
-import io.github.personan1.trainingloop.R
-import io.github.personan1.trainingloop.ui.components.PlaceholderScreen
+import io.github.personan1.trainingloop.core.CalendarDay
+import io.github.personan1.trainingloop.ui.calendar.CalendarDayRequest
+import io.github.personan1.trainingloop.ui.calendar.CalendarScreen
+import io.github.personan1.trainingloop.ui.calendar.SessionEditorScreen
+import io.github.personan1.trainingloop.ui.calendar.SessionScreen
 import io.github.personan1.trainingloop.ui.exercisedetail.ExerciseDetailScreen
 import io.github.personan1.trainingloop.ui.exercises.BuiltinExerciseEditorScreen
 import io.github.personan1.trainingloop.ui.exercises.ExerciseEditorScreen
@@ -28,6 +30,9 @@ import io.github.personan1.trainingloop.ui.exercises.ExercisesScreen
 import io.github.personan1.trainingloop.ui.history.HistoryScreen
 import io.github.personan1.trainingloop.ui.history.RecordEditorScreen
 import io.github.personan1.trainingloop.ui.history.WorkoutRecordScreen
+import io.github.personan1.trainingloop.ui.settings.RestoreExercisesScreen
+import io.github.personan1.trainingloop.ui.settings.RestoreKind
+import io.github.personan1.trainingloop.ui.settings.SettingsScreen
 import io.github.personan1.trainingloop.ui.templates.TemplateEditorScreen
 import io.github.personan1.trainingloop.ui.templates.TemplateListScreen
 import io.github.personan1.trainingloop.ui.templates.TemplatePreviewScreen
@@ -42,6 +47,9 @@ fun TrainingLoopNavHost(modifier: Modifier = Modifier) {
     val entry by navController.currentBackStackEntryAsState()
     val currentTab = TopLevelTab.entries.firstOrNull { it.isCurrent(entry?.destination) }
     val bottomBarVisibility = remember { BottomBarVisibility() }
+    // A day to show in the Calendar tab, from the week strip or a record's session row.
+    val calendarRequest = remember { CalendarDayRequest() }
+    val showDay: (CalendarDay) -> Unit = remember(navigator) { { day -> navigator.showCalendarDay(day, calendarRequest) } }
 
     CompositionLocalProvider(LocalBottomBarVisibility provides bottomBarVisibility) {
         Scaffold(
@@ -62,11 +70,24 @@ fun TrainingLoopNavHost(modifier: Modifier = Modifier) {
                 startDestination = Route.Workouts,
                 modifier = Modifier.padding(padding).consumeWindowInsets(padding),
             ) {
-                composable<Route.Workouts> { TemplateListScreen(navigator) }
-                composable<Route.Calendar> { PlaceholderScreen(stringResource(R.string.tab_calendar)) }
+                composable<Route.Workouts> { TemplateListScreen(navigator, onShowDay = showDay) }
+                composable<Route.Calendar> {
+                    CalendarScreen(
+                        navigator = navigator,
+                        onOpenSession = navigator::openSession,
+                        onNewSession = navigator::newSession,
+                        dayRequest = calendarRequest,
+                    )
+                }
                 composable<Route.History> { HistoryScreen(navigator, onAddRecord = navigator::addWorkoutRecord) }
                 composable<Route.Exercises> { ExercisesScreen(navigator) }
-                composable<Route.Settings> { PlaceholderScreen(stringResource(R.string.tab_settings)) }
+                composable<Route.Settings> {
+                    SettingsScreen(
+                        navigator = navigator,
+                        onOpenHiddenExercises = navigator::openHiddenExercises,
+                        onOpenArchive = navigator::openArchivedExercises,
+                    )
+                }
 
                 // Templates
                 composable<Route.TemplatePreview> {
@@ -105,11 +126,24 @@ fun TrainingLoopNavHost(modifier: Modifier = Modifier) {
                         workoutId = it.toRoute<Route.WorkoutRecord>().workoutId.toUuid(),
                         navigator = navigator,
                         onEdit = navigator::editWorkoutRecord,
+                        onShowDay = showDay,
                     )
                 }
                 composable<Route.RecordEditor> {
                     RecordEditorScreen(it.toRoute<Route.RecordEditor>().workoutId?.toUuid(), navigator)
                 }
+
+                // Calendar
+                composable<Route.Session> {
+                    SessionScreen(it.toRoute<Route.Session>().sessionId.toUuid(), onClose = navigator::back)
+                }
+                composable<Route.SessionEditor> {
+                    SessionEditorScreen(CalendarDay(it.toRoute<Route.SessionEditor>().dayKey), onClose = navigator::back)
+                }
+
+                // Settings
+                composable<Route.HiddenExercises> { RestoreExercisesScreen(RestoreKind.Hidden, onBack = navigator::back) }
+                composable<Route.ArchivedExercises> { RestoreExercisesScreen(RestoreKind.Archived, onBack = navigator::back) }
             }
         }
     }

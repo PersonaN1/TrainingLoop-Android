@@ -212,6 +212,31 @@ abstract class WorkoutDao {
     @Query("SELECT * FROM workout WHERE isActive = 0 ORDER BY startedAt DESC, id LIMIT :limit OFFSET :offset")
     abstract suspend fun finishedPage(limit: Int, offset: Int): List<WorkoutEntity>
 
+    /**
+     * History keyset paging: the next [limit] finished workouts after the row ([startedAt], [id]) in the list
+     * order (`startedAt DESC, id`). The `startedAt <=` bound keeps the `(isActive, startedAt)` index in use.
+     */
+    @Query(
+        "SELECT * FROM workout WHERE isActive = 0 AND startedAt <= :startedAt AND (startedAt < :startedAt OR id > :id) " +
+            "ORDER BY startedAt DESC, id LIMIT :limit",
+    )
+    abstract suspend fun finishedPageAfter(startedAt: Instant, id: UUID, limit: Int): List<WorkoutEntity>
+
+    /** History window: every finished workout from the newest through the row ([startedAt], [id]), list order. */
+    @Query(
+        "SELECT * FROM workout WHERE isActive = 0 AND startedAt >= :startedAt AND (startedAt > :startedAt OR id <= :id) " +
+            "ORDER BY startedAt DESC, id",
+    )
+    abstract suspend fun finishedThrough(startedAt: Instant, id: UUID): List<WorkoutEntity>
+
+    /** [entrySummaries] of the same window as [finishedThrough], in one query (no ID list to bind). */
+    @Query(
+        "SELECT e.workoutId, e.exerciseID, e.recordCount FROM workout_entry e JOIN workout w ON w.id = e.workoutId " +
+            "WHERE w.isActive = 0 AND w.startedAt >= :startedAt AND (w.startedAt > :startedAt OR w.id <= :id) " +
+            "ORDER BY e.workoutId, e.`order`",
+    )
+    abstract suspend fun entrySummariesThrough(startedAt: Instant, id: UUID): List<EntrySummary>
+
     @Query("SELECT * FROM workout WHERE isActive = 0")
     abstract suspend fun finished(): List<WorkoutEntity>
 

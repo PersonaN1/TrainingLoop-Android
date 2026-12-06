@@ -62,7 +62,7 @@ class DebugSeedsTest {
         assertEquals(DebugSeeds.Requests(sampleHistory = true, sampleSchedule = true), requests)
         assertFalse(DebugSeeds.Requests.from(Intent()).any)
         assertFalse(DebugSeeds.Requests.from(null).any)
-        assertTrue(DebugSeeds.Requests(showAllTips = true).any)
+        assertTrue(DebugSeeds.Requests(timedHistory = true).any)
     }
 
     @Test

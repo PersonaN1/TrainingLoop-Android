@@ -1,5 +1,8 @@
 <resources>
     <string name="app_name" translatable="false">TrainingLoop</string>
+    <!-- The language Android picked for the app's strings (iOS Bundle.main.preferredLocalizations.first): names the
+         example templates. Not shown; one value per localization. -->
+    <string name="content_language">en</string>
 
     <!-- Tabs (SPEC D13, D26) -->
     <string name="tab_workouts">Workouts</string>

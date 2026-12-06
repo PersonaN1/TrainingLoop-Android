@@ -65,6 +65,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.personan1.trainingloop.R
 import io.github.personan1.trainingloop.core.Limits
 import io.github.personan1.trainingloop.core.SetsSummary
+import io.github.personan1.trainingloop.tips.Tip
+import io.github.personan1.trainingloop.core.CalendarDay
+import io.github.personan1.trainingloop.ui.LocalAppSettings
+import io.github.personan1.trainingloop.ui.calendar.WeekPlanSection
 import io.github.personan1.trainingloop.ui.common.ExerciseLookup
 import io.github.personan1.trainingloop.ui.common.appViewModel
 import io.github.personan1.trainingloop.ui.common.rememberWorkoutStarter
@@ -80,6 +84,9 @@ import io.github.personan1.trainingloop.ui.components.reorderHandle
 import io.github.personan1.trainingloop.ui.components.reorderableItem
 import io.github.personan1.trainingloop.ui.navigation.AppNavigator
 import io.github.personan1.trainingloop.ui.navigation.HideBottomBarWhile
+import io.github.personan1.trainingloop.ui.tips.TipCards
+import io.github.personan1.trainingloop.ui.tips.Tips
+import io.github.personan1.trainingloop.ui.tips.rememberTips
 import java.util.UUID
 
 internal val CardShape = RoundedCornerShape(20.dp)
@@ -87,9 +94,10 @@ internal val CardShape = RoundedCornerShape(20.dp)
 /**
  * The Workouts tab (iOS `TemplateListView`, SPEC D13, DESIGN V5): "Start Free Workout", template cards with ▶,
  * a long-press menu (Edit / Duplicate / Delete) instead of the iOS swipe, select mode with reorder and bulk delete.
+ * With Settings → "Calendar on Workouts" on, the week strip (SPEC D26) sits on top; a day in it calls [onShowDay].
  */
 @Composable
-fun TemplateListScreen(navigator: AppNavigator) {
+fun TemplateListScreen(navigator: AppNavigator, onShowDay: (CalendarDay) -> Unit) {
     val viewModel = appViewModel { c ->
         TemplateListViewModel(c.templates, c.exercises, awaitReady = { c.initialization.await() })
     }
@@ -99,6 +107,8 @@ fun TemplateListScreen(navigator: AppNavigator) {
     var confirmingSelection by rememberSaveable { mutableStateOf(false) }
     val templates = state.templates
     val newTemplate = { if (viewModel.canAddTemplate()) navigator.newTemplate() }
+    val tips = rememberTips()
+    val showsWeek = LocalAppSettings.current.showWeekOnWorkouts
     HideBottomBarWhile(selection.active)
     BackHandler(enabled = selection.active, onBack = viewModel::finishSelecting)
 
@@ -140,6 +150,8 @@ fun TemplateListScreen(navigator: AppNavigator) {
                     onOpen = navigator::openTemplate,
                     onEdit = navigator::editTemplate,
                     onStart = starter::startTemplate,
+                    tips = tips,
+                    week = if (showsWeek) ({ WeekPlanSection(onShowDay) }) else null,
                 )
             }
         }
@@ -190,6 +202,8 @@ private fun TemplateCards(
     onOpen: (UUID) -> Unit,
     onEdit: (UUID) -> Unit,
     onStart: (UUID) -> Unit,
+    tips: Tips,
+    week: (@Composable () -> Unit)?,
 ) {
     val selecting = state.selection.active
     val listState = rememberLazyListState()
@@ -206,8 +220,14 @@ private fun TemplateCards(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!selecting) {
-            // The week strip (SPEC D26) goes above this row in the Calendar stage.
+            // The week strip (SPEC D26, iOS `WeekPlanSection`), behind Settings → "Calendar on Workouts".
+            if (week != null) item(key = "week") { week() }
             item(key = "free") { StartFreeRow(onStartFree, Modifier.padding(bottom = 12.dp)) }
+            // iOS: the intro, template actions and week tips in their own section under Free Workout (DESIGN V15).
+            if (templates.isNotEmpty()) {
+                val shown = tips.visibleAll(Tip.TemplatesIntro, Tip.TemplateActions, Tip.WeekToggle)
+                if (shown.isNotEmpty()) item(key = "tips") { TipCards(shown, onClose = tips::dismiss) }
+            }
         }
         itemsIndexed(templates, key = { _, item -> item.id }) { index, item ->
             TemplateCard(
@@ -220,9 +240,19 @@ private fun TemplateCards(
                 onOpen = { onOpen(item.id) },
                 onToggle = { viewModel.toggleSelected(item.id) },
                 onStart = { onStart(item.id) },
-                onEdit = { onEdit(item.id) },
-                onDuplicate = { viewModel.duplicate(item.id) },
-                onDelete = { viewModel.requestDelete(item.id) },
+                // The long-press menu is what the template actions tip talks about.
+                onEdit = {
+                    tips.dismiss(Tip.TemplateActions)
+                    onEdit(item.id)
+                },
+                onDuplicate = {
+                    tips.dismiss(Tip.TemplateActions)
+                    viewModel.duplicate(item.id)
+                },
+                onDelete = {
+                    tips.dismiss(Tip.TemplateActions)
+                    viewModel.requestDelete(item.id)
+                },
                 onMoveUp = if (index > 0) ({ viewModel.moveBy(item.id, -1) }) else null,
                 onMoveDown = if (index < templates.lastIndex) ({ viewModel.moveBy(item.id, 1) }) else null,
             )

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The Settings tab (iOS SettingsView, SPEC D20, DESIGN V12). Texts are the iOS Localizable.xcstrings ones;
+    Telegram and the licences are Android additions, worded as in SetLoop-Android.
+-->
+<resources>
+    <!-- Workout -->
+    <string name="settings_group_workout">Workout</string>
+    <string name="settings_units">Units</string>
+    <string name="settings_unit_kilograms">Kilograms</string>
+    <string name="settings_unit_pounds">Pounds</string>
+    <string name="settings_default_rest">Default Rest</string>
+    <string name="settings_auto_start_rest">Start Rest After a Set</string>
+
+    <!-- Sound and haptics -->
+    <string name="settings_group_sound">Sound and Haptics</string>
+    <string name="settings_sounds">Sounds</string>
+    <string name="settings_sound_off">Off</string>
+    <string name="settings_sound_glass">Glass</string>
+    <string name="settings_sound_marimba">Marimba</string>
+    <string name="settings_sound_note">Note</string>
+    <string name="settings_vibration">Vibration</string>
+    <string name="settings_voice_prompts">Voice Prompts</string>
+    <string name="settings_ignore_silent_mode">Ignore Silent Mode</string>
+    <string name="settings_sound_footer">Signals don\'t play during a call. With sounds off or Silent Mode followed, the end of rest comes as a notification.</string>
+
+    <!-- Display -->
+    <string name="settings_group_display">Display</string>
+    <string name="settings_show_on_lock_screen">Show on Lock Screen</string>
+    <string name="settings_keep_screen_on">Keep Screen On</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_week_on_workouts">Calendar on Workouts</string>
+    <string name="settings_display_footer">The week at the top of the Workouts tab. The Calendar tab stays either way.</string>
+
+    <!-- Exercises -->
+    <string name="settings_group_exercises">Exercises</string>
+    <string name="settings_hidden_exercises">Hidden Exercises</string>
+    <string name="settings_archive">Archive</string>
+    <string name="settings_hidden_empty">No hidden exercises</string>
+    <string name="settings_archive_empty">The archive is empty</string>
+    <string name="settings_action_show">Show</string>
+    <string name="settings_action_restore">Restore</string>
+
+    <!-- About -->
+    <string name="settings_group_about">About</string>
+    <string name="settings_privacy">Privacy Policy</string>
+    <string name="settings_support">Support</string>
+    <string name="settings_telegram">Contact on Telegram</string>
+    <string name="settings_show_tips_again">Show Tips Again</string>
+    <string name="settings_licenses">Open-source licenses</string>
+    <string name="settings_licenses_title">Nunito font</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_version_value">%1$s (%2$d)</string>
+</resources>

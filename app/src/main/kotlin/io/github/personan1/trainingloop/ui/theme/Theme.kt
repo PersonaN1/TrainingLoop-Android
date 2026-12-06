@@ -3,12 +3,21 @@ package io.github.personan1.trainingloop.ui.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import io.github.personan1.trainingloop.data.AppTheme
 
-/** Brand theme without dynamic color: light or dark. The theme setting arrives with the settings screen. */
+/** Settings → Theme (iOS `AppSettings.Theme.colorScheme`): System follows the device. */
 @Composable
-fun TrainingLoopTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun isDarkTheme(theme: AppTheme): Boolean = when (theme) {
+    AppTheme.System -> isSystemInDarkTheme()
+    AppTheme.Light -> false
+    AppTheme.Dark -> true
+}
+
+/** Brand theme without dynamic color: light or dark by the `theme` setting. */
+@Composable
+fun TrainingLoopTheme(theme: AppTheme = AppTheme.System, content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (dark) DarkColorScheme else LightColorScheme,
+        colorScheme = if (isDarkTheme(theme)) DarkColorScheme else LightColorScheme,
         typography = TrainingLoopTypography,
         content = content,
     )

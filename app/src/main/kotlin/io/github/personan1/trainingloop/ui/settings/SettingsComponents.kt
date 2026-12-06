@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.personan1.trainingloop.R
 import io.github.personan1.trainingloop.ui.components.MinRowHeight
@@ -119,7 +120,8 @@ fun LinkRow(title: String, onClick: () -> Unit) {
 
 @Composable
 fun InfoRow(title: String, value: String) {
-    SettingsRow(title, Modifier) {
+    // One TalkBack stop: "Version, 1.0 (1)".
+    SettingsRow(title, Modifier.semantics(mergeDescendants = true) {}) {
         Text(value, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

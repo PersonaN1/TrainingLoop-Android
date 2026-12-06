@@ -1,4 +1,5 @@
 <resources>
+    <string name="content_language">ru</string>
     <string name="tab_workouts">Тренировки</string>
     <string name="tab_calendar">Календарь</string>
     <string name="tab_history">История</string>

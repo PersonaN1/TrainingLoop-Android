@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import io.github.personan1.trainingloop.data.DebugSeeds
+import io.github.personan1.trainingloop.data.contentLanguage
+import io.github.personan1.trainingloop.tips.TipsStore
 import io.github.personan1.trainingloop.ui.TrainingLoopApp
 import io.github.personan1.trainingloop.workout.WorkoutNotification
 import io.github.personan1.trainingloop.workout.WorkoutService
@@ -22,6 +24,12 @@ class MainActivity : ComponentActivity() {
             DebugSeeds.apply(container, intent)
             openWorkoutIfAsked(intent)
         }
+        // hideTips / showAllTips (iOS launch arguments): before the first frame, in every build; once per process,
+        // so a rotation doesn't bring closed tips back but a task restored in a new process still reads them.
+        if (savedInstanceState == null || !TipsStore.launchExtrasRead) TipsStore.applyLaunchExtras(this, intent)
+        // The language this activity is shown in (a per-app language before Android 13 reaches only activities):
+        // the example names follow it. No-op when they already do.
+        container.onLanguageChanged(contentLanguage())
         setContent { TrainingLoopApp(container) }
     }
 
