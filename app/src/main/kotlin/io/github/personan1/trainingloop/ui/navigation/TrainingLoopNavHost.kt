@@ -14,9 +14,19 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import androidx.compose.ui.res.stringResource
 import io.github.personan1.trainingloop.R
 import io.github.personan1.trainingloop.ui.components.PlaceholderScreen
+import io.github.personan1.trainingloop.ui.exercisedetail.ExerciseDetailScreen
+import io.github.personan1.trainingloop.ui.exercises.BuiltinExerciseEditorScreen
+import io.github.personan1.trainingloop.ui.exercises.ExerciseEditorScreen
+import io.github.personan1.trainingloop.ui.exercises.ExercisePickerScreen
+import io.github.personan1.trainingloop.ui.exercises.ExercisesScreen
+import io.github.personan1.trainingloop.ui.templates.TemplateEditorScreen
+import io.github.personan1.trainingloop.ui.templates.TemplateListScreen
+import io.github.personan1.trainingloop.ui.templates.TemplatePreviewScreen
+import java.util.UUID
 
 /** Root scaffold: bottom navigation on the five tabs, hidden on the screens opened from them. */
 @Composable
@@ -41,12 +51,50 @@ fun TrainingLoopNavHost(modifier: Modifier = Modifier) {
                 startDestination = Route.Workouts,
                 modifier = Modifier.padding(padding).consumeWindowInsets(padding),
             ) {
-                composable<Route.Workouts> { PlaceholderScreen(stringResource(R.string.tab_workouts)) }
+                composable<Route.Workouts> { TemplateListScreen(navigator) }
                 composable<Route.Calendar> { PlaceholderScreen(stringResource(R.string.tab_calendar)) }
                 composable<Route.History> { PlaceholderScreen(stringResource(R.string.tab_history)) }
-                composable<Route.Exercises> { PlaceholderScreen(stringResource(R.string.tab_exercises)) }
+                composable<Route.Exercises> { ExercisesScreen(navigator) }
                 composable<Route.Settings> { PlaceholderScreen(stringResource(R.string.tab_settings)) }
+
+                // Templates
+                composable<Route.TemplatePreview> {
+                    TemplatePreviewScreen(it.toRoute<Route.TemplatePreview>().templateId.toUuid(), navigator)
+                }
+                composable<Route.TemplateEditor> {
+                    TemplateEditorScreen(it.toRoute<Route.TemplateEditor>().templateId?.toUuid(), navigator)
+                }
+
+                // Exercises
+                composable<Route.ExercisePicker> {
+                    val route = it.toRoute<Route.ExercisePicker>()
+                    ExercisePickerScreen(
+                        mode = if (route.replace) ExercisePickerMode.Replace else ExercisePickerMode.Add,
+                        onPick = { ids -> navigator.finishExercisePicker(route.requestKey, ids) },
+                        onCancel = navigator::back,
+                    )
+                }
+                composable<Route.ExerciseEditor> {
+                    ExerciseEditorScreen(
+                        target = it.toRoute<Route.ExerciseEditor>().toTarget(),
+                        onSaved = { navigator.back() },
+                        onClose = navigator::back,
+                    )
+                }
+                composable<Route.BuiltinExerciseEditor> {
+                    BuiltinExerciseEditorScreen(it.toRoute<Route.BuiltinExerciseEditor>().exerciseId.toUuid(), navigator::back)
+                }
+                composable<Route.ExerciseDetail> {
+                    ExerciseDetailScreen(it.toRoute<Route.ExerciseDetail>().exerciseId.toUuid(), navigator)
+                }
+
+                // History (a later stage)
+                composable<Route.WorkoutRecord> {
+                    PlaceholderScreen(stringResource(R.string.tab_history), onBack = navigator::back)
+                }
             }
         }
     }
 }
+
+private fun String.toUuid(): UUID = UUID.fromString(this)

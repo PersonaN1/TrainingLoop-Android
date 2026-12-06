@@ -1,4 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="app_name" translatable="false">TrainingLoop</string>
 
     <!-- Tabs (SPEC D13, D26) -->
@@ -46,9 +46,9 @@
     <string name="workout_audio_rest_over">Rest is over</string>
     <string name="workout_audio_time_up">Time is up</string>
 
-    <!-- Workout start: Restricted battery warning (the dialog comes with the stage-5 UI) -->
-    <string name="workout_start_restricted_title" tools:ignore="UnusedResources">Background use is restricted</string>
-    <string name="workout_start_restricted_message" tools:ignore="UnusedResources">Android may stop the rest timer and its signals when the screen turns off. In the app settings, open Battery and choose Unrestricted.</string>
-    <string name="workout_start_restricted_open_settings" tools:ignore="UnusedResources">App settings</string>
-    <string name="workout_start_restricted_start_anyway" tools:ignore="UnusedResources">Start anyway</string>
+    <!-- Workout start: Restricted battery warning (ui/common/WorkoutStarter) -->
+    <string name="workout_start_restricted_title">Background use is restricted</string>
+    <string name="workout_start_restricted_message">Android may stop the rest timer and its signals when the screen turns off. In the app settings, open Battery and choose Unrestricted.</string>
+    <string name="workout_start_restricted_open_settings">App settings</string>
+    <string name="workout_start_restricted_start_anyway">Start anyway</string>
 </resources>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_not_done_yet">Ещё не делали</string>
+    <string name="detail_personal_records">Рекорды</string>
+    <string name="detail_all_records">Все рекорды (%1$d)</string>
+    <string name="detail_best_weight_for_reps">Лучший вес на повторы</string>
+    <string name="detail_workouts">Тренировки</string>
+    <plurals name="detail_records">
+        <item quantity="one">%1$d рекорд</item>
+        <item quantity="few">%1$d рекорда</item>
+        <item quantity="many">%1$d рекордов</item>
+        <item quantity="other">%1$d рекорда</item>
+    </plurals>
+
+    <string name="detail_muscle_group">Группа мышц</string>
+    <string name="detail_target_muscles">Целевые мышцы</string>
+    <string name="detail_equipment">Оборудование</string>
+    <string name="detail_exercise_type">Тип упражнения</string>
+    <string name="detail_with_weight">С отягощением</string>
+    <string name="detail_left_and_right">Левая и правая</string>
+    <string name="detail_yes">Да</string>
+    <string name="detail_no">Нет</string>
+    <string name="detail_note">Заметка</string>
+
+    <string name="detail_duplicate_as_custom">Дублировать в своё</string>
+    <string name="detail_delete_exercise">Удалить упражнение</string>
+    <string name="detail_delete_title">Удалить это упражнение?</string>
+    <string name="detail_delete_archive_message">Оно есть в истории или шаблонах, поэтому уйдёт в архив. Вернуть его можно в Настройках.</string>
+    <string name="detail_hide_from_catalog">Скрыть из каталога</string>
+    <string name="detail_hidden_footer">Скрытые упражнения можно вернуть в Настройках.</string>
+
+    <string name="detail_best_weight">Лучший вес</string>
+    <string name="detail_est_1rm">Расч. 1ПМ</string>
+    <string name="detail_workout_volume">Тоннаж за тренировку</string>
+    <string name="detail_max_reps">Макс. повторов</string>
+    <string name="detail_max_time">Макс. время</string>
+    <string name="detail_since">с %1$s</string>
+    <string name="detail_no_weight">без веса</string>
+    <string name="detail_tonnes">%1$s т</string>
+
+    <string name="detail_chart">График</string>
+    <string name="detail_period">Период</string>
+    <string name="detail_metric_weight">Вес</string>
+    <string name="detail_metric_volume">Тоннаж</string>
+    <string name="detail_metric_total_reps">Сумма повторов</string>
+    <string name="detail_metric_set_volume">Тоннаж подхода</string>
+    <string name="detail_period_week">Нед</string>
+    <string name="detail_period_month">Мес</string>
+    <string name="detail_period_three_months">3 мес</string>
+    <string name="detail_period_year">Год</string>
+    <string name="detail_period_all">Всё</string>
+    <string name="detail_change_week">%1$s за неделю</string>
+    <string name="detail_change_month">%1$s за месяц</string>
+    <string name="detail_change_three_months">%1$s за 3 мес</string>
+    <string name="detail_change_year">%1$s за год</string>
+    <string name="detail_change_all">%1$s за всё время</string>
+    <string name="detail_no_workouts_in_period">За этот период тренировок нет</string>
+    <string name="detail_more">Ещё</string>
+
+    <string name="detail_estimated_1rm">Расчётный 1ПМ</string>
+    <string name="detail_about_estimated_1rm">О расчётном 1ПМ</string>
+    <string name="detail_1rm_info_what">Оценка веса, который вы подняли бы один раз, по подходу из нескольких повторов.</string>
+    <string name="detail_1rm_info_formula">Формула Эпли: вес × (1 + повторы ÷ 30). Например, 100 × 5 даёт ≈ 117.</string>
+    <string name="detail_1rm_info_forecast">Это прогноз, а не поднятый вес, поэтому рекордом он не считается.</string>
+    <string name="detail_1rm_info_limit">Подходы больше 12 повторов не учитываются. Реальный 1 повтор — в «Лучшем весе на повторы», строка «1 повт».</string>
+</resources>

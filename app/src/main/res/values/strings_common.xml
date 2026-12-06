@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Shared by several areas of the stage-5 UI (templates, exercises, exercise detail) and later stages.
+    Texts are the iOS Localizable.xcstrings ones. Helpers in ui/common map the core enums and values to these;
+    screens should call the helpers instead of the ids.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Actions (in addition to action_* in strings.xml) -->
+    <string name="action_select">Select</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_ok">OK</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_duplicate">Duplicate</string>
+    <string name="action_start">Start</string>
+    <string name="action_discard_changes">Discard Changes</string>
+    <string name="common_discard_title">Discard changes?</string>
+
+    <!-- MuscleGroup (SPEC D9) -->
+    <string name="group_chest">Chest</string>
+    <string name="group_back">Back</string>
+    <string name="group_shoulders">Shoulders</string>
+    <string name="group_arms">Arms</string>
+    <string name="group_legs">Legs</string>
+    <string name="group_abs">Abs</string>
+    <string name="group_neck">Neck</string>
+    <string name="group_full_body">Full Body</string>
+    <string name="group_other">Other</string>
+
+    <!-- Muscle (SPEC D9) -->
+    <string name="muscle_upper_chest">Upper Chest</string>
+    <string name="muscle_mid_chest">Mid Chest</string>
+    <string name="muscle_lower_chest">Lower Chest</string>
+    <string name="muscle_lats">Lats</string>
+    <string name="muscle_mid_back">Mid Back</string>
+    <string name="muscle_traps">Traps</string>
+    <string name="muscle_lower_back">Lower Back</string>
+    <string name="muscle_front_delts">Front Delts</string>
+    <string name="muscle_side_delts">Side Delts</string>
+    <string name="muscle_rear_delts">Rear Delts</string>
+    <string name="muscle_biceps">Biceps</string>
+    <string name="muscle_triceps">Triceps</string>
+    <string name="muscle_forearms">Forearms</string>
+    <string name="muscle_quads">Quads</string>
+    <string name="muscle_hamstrings">Hamstrings</string>
+    <string name="muscle_glutes">Glutes</string>
+    <string name="muscle_adductors">Adductors</string>
+    <string name="muscle_calves">Calves</string>
+    <string name="muscle_rectus_abs">Rectus Abs</string>
+    <string name="muscle_obliques">Obliques</string>
+
+    <!-- Equipment (SPEC D2) -->
+    <string name="equipment_bodyweight">Bodyweight</string>
+    <string name="equipment_barbell">Barbell</string>
+    <string name="equipment_dumbbell">Dumbbells</string>
+    <string name="equipment_kettlebell">Kettlebell</string>
+    <string name="equipment_machine">Machine</string>
+    <string name="equipment_band">Band</string>
+    <string name="equipment_other">Other</string>
+
+    <!-- Measure: "Exercise type" (DESIGN V10) -->
+    <string name="measure_reps">For Reps</string>
+    <string name="measure_time">For Time</string>
+    <string name="measure_reps_and_time">Reps and Time</string>
+
+    <!-- Values -->
+    <string name="common_weight_kg">%1$s kg</string>
+    <string name="common_weight_lb">%1$s lb</string>
+    <string name="common_seconds">%1$d s</string>
+    <string name="common_seconds_range">%1$s s</string>
+    <string name="common_reps_in_time">%1$s in %2$s</string>
+    <plurals name="common_reps">
+        <item quantity="one">%1$d rep</item>
+        <item quantity="other">%1$d reps</item>
+    </plurals>
+    <string name="common_reps_range">%1$s reps</string>
+    <plurals name="common_exercises">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
+    <plurals name="common_sets">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+    <plurals name="common_workouts">
+        <item quantity="one">%1$d workout</item>
+        <item quantity="other">%1$d workouts</item>
+    </plurals>
+    <string name="common_minutes_approx">~%1$d min</string>
+    <string name="common_not_done_yet">not done yet</string>
+    <string name="common_side_left">L %1$s</string>
+    <string name="common_side_right">R %1$s</string>
+    <string name="common_unknown_exercise">Unknown Exercise</string>
+
+    <!-- Custom exercise limit (SPEC D8, D15) -->
+    <string name="common_exercise_limit_title">Exercise limit reached</string>
+    <!-- Not a plural on iOS either: the number is Limits.maxCustomExercises. -->
+    <string name="common_exercise_limit_message" tools:ignore="PluralsCandidate">You can keep up to %1$d custom exercises. Delete unused ones to add a new one.</string>
+</resources>
