@@ -124,11 +124,13 @@ class ExercisePickerViewModelTest {
     @Test
     fun resetStartsClean() = withPicker { picker ->
         val a = h.exercise("A")
+        // Wait for A to load, so the clean state below can't be the empty first load.
+        picker.state.first { it.sections?.flatMap { s -> s.exercises }?.size == 1 }
         picker.toggle(a.id)
         picker.setSearch("x")
         picker.setFilter(ExerciseFilter(onlyCustom = true))
         picker.reset()
-        val state = picker.state.first { it.sections != null && it.picked.isEmpty() && it.search.isEmpty() && !it.filter.isActive }
+        val state = picker.state.first { it.sections?.flatMap { s -> s.exercises }?.size == 1 && it.picked.isEmpty() && it.search.isEmpty() && !it.filter.isActive }
         assertEquals(listOf("A"), state.sections?.flatMap { it.exercises }?.map { it.name })
     }
 
