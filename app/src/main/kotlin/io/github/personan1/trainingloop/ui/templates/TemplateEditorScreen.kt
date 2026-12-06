@@ -252,7 +252,7 @@ private val RestKind.titleRes: Int
     }
 
 @Composable
-private fun MergeErrorDialog(error: MergeError, onDismiss: () -> Unit) {
+internal fun MergeErrorDialog(error: MergeError, onDismiss: () -> Unit) {
     val message = when (error) {
         MergeError.NotContiguous -> R.string.templates_merge_error_not_contiguous
         MergeError.AlreadySuperset -> R.string.templates_merge_error_already
@@ -589,8 +589,20 @@ private fun LazyListScope.reorderSection(
     lookup: ExerciseLookup,
     viewModel: TemplateEditorViewModel,
     reorder: ReorderState,
+) = selectModeSection(state.flatRows, state.selection, lookup, reorder, viewModel::toggleSelected, viewModel::moveRowBy)
+
+/**
+ * Select mode's rows (DESIGN V6): one per exercise with a checkbox and a drag handle, then the footer. Shared by
+ * the template editor and the record editor (iOS `TemplateEditorView` in both modes).
+ */
+internal fun LazyListScope.selectModeSection(
+    rows: List<FlatExerciseRow>,
+    selection: Set<UUID>,
+    lookup: ExerciseLookup,
+    reorder: ReorderState,
+    onToggle: (UUID) -> Unit,
+    onMoveBy: (UUID, Int) -> Unit,
 ) {
-    val rows = state.flatRows
     item(key = "reorder-space") { Box(Modifier.padding(top = 20.dp)) }
     itemsIndexed(rows, key = { _, row -> row.exercise.id }) { index, row ->
         val exercise = row.exercise
@@ -598,11 +610,11 @@ private fun LazyListScope.reorderSection(
             ReorderRow(
                 row = row,
                 name = lookup.name(exercise.exerciseID, uiResources()),
-                selected = exercise.id in state.selection,
-                onToggle = { viewModel.toggleSelected(exercise.id) },
+                selected = exercise.id in selection,
+                onToggle = { onToggle(exercise.id) },
                 reorder = reorder,
-                onMoveUp = if (index > 0) ({ viewModel.moveRowBy(exercise.id, -1) }) else null,
-                onMoveDown = if (index < rows.lastIndex) ({ viewModel.moveRowBy(exercise.id, 1) }) else null,
+                onMoveUp = if (index > 0) ({ onMoveBy(exercise.id, -1) }) else null,
+                onMoveDown = if (index < rows.lastIndex) ({ onMoveBy(exercise.id, 1) }) else null,
             )
         }
     }
@@ -678,16 +690,7 @@ private fun BottomPanel(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (state.selecting) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = MinRowHeight),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    TextButton(onClick = onCancelSelect) { Text(stringResource(R.string.action_cancel)) }
-                    TextButton(onClick = onMerge, enabled = state.selection.isNotEmpty()) {
-                        Text(stringResource(R.string.templates_merge), fontWeight = FontWeight.SemiBold)
-                    }
-                }
+                SelectModeButtons(canMerge = state.selection.isNotEmpty(), onCancel = onCancelSelect, onMerge = onMerge)
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(
@@ -719,6 +722,21 @@ private fun BottomPanel(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+    }
+}
+
+/** Select mode's bottom row: Cancel and "Merge into Superset" (template and record editors). */
+@Composable
+internal fun SelectModeButtons(canMerge: Boolean, onCancel: () -> Unit, onMerge: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = MinRowHeight),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
+        TextButton(onClick = onMerge, enabled = canMerge) {
+            Text(stringResource(R.string.templates_merge), fontWeight = FontWeight.SemiBold)
         }
     }
 }

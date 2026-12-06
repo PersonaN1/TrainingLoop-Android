@@ -6,6 +6,7 @@ import io.github.personan1.trainingloop.core.PlannedSet
 import io.github.personan1.trainingloop.data.SessionEntity
 import io.github.personan1.trainingloop.data.TEST_SDK
 import io.github.personan1.trainingloop.data.TrainingLoopDatabase
+import io.github.personan1.trainingloop.data.closeAndDrain
 import io.github.personan1.trainingloop.data.inMemoryDatabase
 import java.time.ZoneOffset
 import java.util.UUID
@@ -32,7 +33,7 @@ class StartRequestTest {
     }
 
     @AfterTest
-    fun tearDown() = db.close()
+    fun tearDown() = db.closeAndDrain()
 
     @Test
     fun eachRequestStartsItsSource() = runTest {

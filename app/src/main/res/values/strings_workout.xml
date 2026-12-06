@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The workout screen, the rest and set-timer panels, the running-workout bar and the summary
+    (iOS WorkoutView, WorkoutSummaryView, RootView). Texts are the iOS Localizable.xcstrings ones.
+    The runtime's own texts (notification, controller) stay in strings.xml.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Workout screen (iOS WorkoutView) -->
+    <string name="workout_collapse">Collapse</string>
+    <string name="workout_finish">Finish</string>
+    <string name="workout_no_sets_title">No sets are marked</string>
+    <string name="workout_nothing_to_save">There is nothing to save.</string>
+    <string name="workout_discard">Discard Workout</string>
+    <string name="workout_add_exercises">Add Exercises</string>
+    <string name="workout_change_order">Change Order</string>
+    <string name="workout_empty_title">No Exercises</string>
+    <string name="workout_empty_text">Add exercises to start.</string>
+    <string name="workout_superset_round">Superset · round %1$d of %2$d</string>
+    <string name="workout_record">Record</string>
+    <string name="workout_add_set">Add Set</string>
+    <string name="workout_replace">Replace</string>
+    <string name="workout_remove_exercise">Remove Exercise</string>
+    <string name="workout_more">More</string>
+    <string name="workout_join_sides">Join L and R</string>
+    <string name="workout_split_sides">Split into L and R</string>
+    <string name="workout_set_title">%1$s · set %2$d</string>
+    <string name="workout_next">Next: %1$s, set %2$d</string>
+    <string name="workout_comment">Comment</string>
+
+    <!-- Set columns (D7) -->
+    <string name="workout_column_number">#</string>
+    <string name="workout_column_before">Before</string>
+    <string name="workout_column_last_time">Last Time</string>
+    <string name="workout_column_kg">kg</string>
+    <string name="workout_column_lb">lb</string>
+    <string name="workout_column_kg_both">kg × 2</string>
+    <string name="workout_column_lb_both">lb × 2</string>
+    <string name="workout_column_reps">Reps</string>
+    <string name="workout_column_seconds">Sec</string>
+    <string name="workout_field_weight">Weight</string>
+    <string name="workout_field_reps">Reps</string>
+    <string name="workout_field_seconds">Seconds</string>
+    <string name="workout_side_l">L</string>
+    <string name="workout_side_r">R</string>
+    <string name="workout_side_left">Left</string>
+    <string name="workout_side_right">Right</string>
+    <string name="workout_mark_done">Mark Done</string>
+    <string name="workout_done">Done</string>
+    <string name="workout_stop">Stop</string>
+    <string name="workout_start_set_timer">Start Set Timer</string>
+
+    <!-- Rest (DESIGN V3) and set timer (D27, DESIGN V17) -->
+    <string name="workout_rest">Rest</string>
+    <string name="workout_rest_paused">Rest · Paused</string>
+    <string name="workout_rest_expand_hint">Opens the rest full screen</string>
+    <string name="workout_minus_10">−10</string>
+    <string name="workout_plus_10">+10</string>
+    <string name="workout_minus_10_spoken">Minus 10 seconds</string>
+    <string name="workout_plus_10_spoken">Plus 10 seconds</string>
+    <string name="workout_skip">Skip</string>
+    <string name="workout_pause">Pause</string>
+    <string name="workout_resume">Resume</string>
+    <string name="workout_how_many_reps">How many reps?</string>
+    <string name="workout_fewer_reps">−</string>
+    <string name="workout_more_reps">+</string>
+
+    <!-- Change Order (D6) -->
+    <string name="workout_order_footer">Drag to reorder; drop an exercise between two of a superset to add it there, or away from it to take it out.</string>
+
+    <!-- D19: forgotten workout -->
+    <string name="workout_forgotten_title">Is the workout still going?</string>
+    <string name="workout_forgotten_message">No sets have been marked for over two hours.</string>
+    <string name="workout_continue">Continue</string>
+
+    <!-- Summary (iOS WorkoutSummaryView, DESIGN V8) -->
+    <string name="workout_results">Results</string>
+    <string name="workout_back_to_workout">Back to Workout</string>
+    <string name="workout_save">Save</string>
+    <string name="workout_dont_save">Don\'t Save</string>
+    <string name="workout_dont_save_title">Don\'t save this workout?</string>
+    <string name="workout_dont_save_message">Its sets will be lost.</string>
+    <string name="workout_save_failed_title">Couldn\'t save the workout</string>
+    <string name="workout_save_failed_message">Nothing is lost: the workout stays open. Try again.</string>
+    <string name="workout_volume">Volume</string>
+    <string name="workout_sets">Sets</string>
+    <string name="workout_exercises">Exercises</string>
+    <string name="workout_new_records">🏆 New Records</string>
+    <string name="workout_sets_by_group">Sets by Muscle Group</string>
+    <string name="workout_name">Name</string>
+    <string name="workout_note">Note</string>
+    <string name="workout_update_template">Update Template</string>
+    <string name="workout_template_differs">The exercises or sets differ from “%1$s”. Changed weights and reps don\'t count.</string>
+    <string name="workout_save_as_template">Save as Template</string>
+    <string name="workout_history_full">History is full: the workout of %1$s will be deleted.</string>
+    <plurals name="workout_places_left">
+        <item quantity="one">%1$d place left: delete old workouts or export them as text.</item>
+        <item quantity="other">%1$d places left: delete old workouts or export them as text.</item>
+    </plurals>
+
+    <!-- Record metrics (iOS RecordMetric.title) -->
+    <string name="workout_metric_weight">Weight</string>
+    <!-- Kept a plain string as in iOS ("Weight for %lld reps", no plural variants); RU uses the short "повт." -->
+    <string name="workout_metric_weight_for_reps" tools:ignore="PluralsCandidate">Weight for %1$d reps</string>
+    <string name="workout_metric_reps">Reps</string>
+    <string name="workout_metric_time">Time</string>
+    <string name="workout_metric_volume">Volume</string>
+    <string name="workout_metric_in">In %1$s</string>
+    <!-- Tips (iOS SplitSetTip, HistoryTip). Android has no swipe on a set, so the hold alone is named. -->
+    <string name="workout_tip_split_title">Sides differed?</string>
+    <string name="workout_tip_split_text">Hold the set → “Split into L and R”.</string>
+    <string name="workout_tip_history_title">Keep it in History</string>
+    <string name="workout_tip_history_text">Save, and the workout appears in History. New records are marked with 🏆.</string>
+</resources>

@@ -38,7 +38,7 @@ class SessionRepositoryTest {
     }
 
     @AfterTest
-    fun tearDown() = db.close()
+    fun tearDown() = db.closeAndDrain()
 
     private suspend fun template(name: String = "Legs"): TemplateEntity {
         val exercise = customExercise(name)

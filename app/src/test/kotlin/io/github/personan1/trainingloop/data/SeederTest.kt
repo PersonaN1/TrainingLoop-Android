@@ -49,7 +49,7 @@ class SeederTest {
     @AfterTest
     fun tearDown() {
         scope.cancel()
-        db.close()
+        db.closeAndDrain()
     }
 
     private fun builtin(key: String) = checkNotNull(BuiltinExercises.exercise(key))

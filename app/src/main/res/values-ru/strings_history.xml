@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- List -->
+    <string name="history_records">Записи</string>
+    <string name="history_summary">Сводка</string>
+    <string name="history_view">Вид</string>
+    <string name="history_export">Выгрузить тренировки</string>
+    <string name="history_add">Добавить тренировку</string>
+    <plurals name="history_places_left">
+        <item quantity="one">Осталось %1$d место: удалите старые записи или выгрузите их текстом.</item>
+        <item quantity="few">Осталось %1$d места: удалите старые записи или выгрузите их текстом.</item>
+        <item quantity="many">Осталось %1$d мест: удалите старые записи или выгрузите их текстом.</item>
+        <item quantity="other">Осталось %1$d места: удалите старые записи или выгрузите их текстом.</item>
+    </plurals>
+    <string name="history_delete_title">Удалить тренировку?</string>
+    <string name="history_delete_message">Её подходы пропадут из статистики упражнений.</string>
+    <plurals name="history_delete_selected">
+        <item quantity="one">Удалить %1$d тренировку?</item>
+        <item quantity="few">Удалить %1$d тренировки?</item>
+        <item quantity="many">Удалить %1$d тренировок?</item>
+        <item quantity="other">Удалить %1$d тренировки?</item>
+    </plurals>
+    <string name="history_empty_title">Тренировок пока нет</string>
+    <string name="history_empty_message">Начните тренировку — она появится здесь</string>
+    <plurals name="history_records_count">
+        <item quantity="one">%1$d рекорд</item>
+        <item quantity="few">%1$d рекорда</item>
+        <item quantity="many">%1$d рекордов</item>
+        <item quantity="other">%1$d рекорда</item>
+    </plurals>
+    <string name="history_share">Поделиться</string>
+    <string name="history_share_count">Поделиться (%1$d)</string>
+    <string name="history_today">Сегодня</string>
+    <string name="history_yesterday">Вчера</string>
+    <string name="history_no_weight">без веса</string>
+    <string name="history_tonnes">%1$s т</string>
+    <string name="history_tip_share_title">Поделиться тренировками за период</string>
+    <string name="history_tip_share_text">↑ — тренировки за период, «Выбрать» — отмеченные. Для тренера, чата или заметок.</string>
+
+    <!-- Record -->
+    <string name="history_started">Начало</string>
+    <string name="history_duration">Длительность</string>
+    <string name="history_volume">Тоннаж</string>
+    <string name="history_sets">Подходы</string>
+    <string name="history_new_records">Новые рекорды</string>
+    <string name="history_note">Заметка</string>
+    <string name="history_superset">Суперсет</string>
+    <string name="history_no_sets">Подходов нет</string>
+    <string name="history_repeat">Повторить</string>
+    <string name="history_repeat_footer">Завершите текущую тренировку, чтобы повторить эту.</string>
+    <string name="history_more">Ещё</string>
+    <string name="history_session">Занятие: %1$s</string>
+    <string name="history_session_from">от %1$s</string>
+    <string name="history_session_moved">перенесено с %1$s</string>
+    <string name="history_dont_count">Не засчитывать</string>
+    <string name="history_count_for_session">Засчитать за занятие</string>
+
+    <!-- Record editor -->
+    <string name="history_editor_empty">Добавьте выполненные упражнения, затем их подходы.</string>
+    <string name="history_comment">Комментарий</string>
+
+    <!-- Export -->
+    <string name="history_period">Период</string>
+    <string name="history_week">Неделя</string>
+    <string name="history_month">Месяц</string>
+    <string name="history_year">Год</string>
+    <string name="history_all_time">Всё</string>
+    <string name="history_dates">Даты</string>
+    <string name="history_from">С</string>
+    <string name="history_to">По</string>
+    <string name="history_workouts">Тренировки</string>
+    <string name="history_export_footer">Упражнения, подходы, суперсеты и итоги обычным текстом — для тренера, чата или заметок.</string>
+    <string name="history_export_empty">За этот период тренировок нет</string>
+
+    <!-- Summary -->
+    <string name="history_time">Время</string>
+    <string name="history_week_streak">Серия недель</string>
+    <string name="history_volume_by_day">Тоннаж по дням</string>
+    <string name="history_volume_by_week">Тоннаж по неделям</string>
+    <string name="history_volume_by_month">Тоннаж по месяцам</string>
+    <string name="history_sets_by_group">Подходы по группам мышц</string>
+    <string name="history_now">сейчас</string>
+    <string name="history_no_sets_period">За этот период подходов нет.</string>
+    <string name="history_show_less">Свернуть</string>
+    <plurals name="history_more_groups">
+        <item quantity="one">Ещё %1$d группа</item>
+        <item quantity="few">Ещё %1$d группы</item>
+        <item quantity="many">Ещё %1$d групп</item>
+        <item quantity="other">Ещё %1$d группы</item>
+    </plurals>
+    <string name="history_show_muscles">Показать мышцы</string>
+</resources>

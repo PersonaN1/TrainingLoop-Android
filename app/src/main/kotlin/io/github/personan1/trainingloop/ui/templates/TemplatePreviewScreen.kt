@@ -1,7 +1,6 @@
 package io.github.personan1.trainingloop.ui.templates
 
 import android.content.Context
-import android.content.Intent
 import android.content.res.Resources
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,6 +53,7 @@ import io.github.personan1.trainingloop.core.TemplateItem
 import io.github.personan1.trainingloop.core.TextExport
 import io.github.personan1.trainingloop.core.WeightUnit
 import io.github.personan1.trainingloop.ui.common.ExerciseLookup
+import io.github.personan1.trainingloop.ui.common.TextShare
 import io.github.personan1.trainingloop.ui.common.TemplateFormat
 import io.github.personan1.trainingloop.ui.common.appViewModel
 import io.github.personan1.trainingloop.ui.common.locale
@@ -282,11 +282,5 @@ internal fun templateText(
     )
 }.template(name, definition)
 
-/** The system share sheet with [text] (iOS `ShareLink`). */
-internal fun shareText(context: Context, text: String) {
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, text)
-    }
-    context.startActivity(Intent.createChooser(send, null))
-}
+/** The system share sheet with [text] (iOS `ShareLink`); long texts go as a file, see [TextShare]. */
+internal fun shareText(context: Context, text: String) = TextShare.share(context, text)

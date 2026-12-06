@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long exports go to the share sheet as a file from the cache (TextShare): too big for an Intent extra. -->
+<paths>
+    <cache-path name="shared" path="shared/" />
+</paths>

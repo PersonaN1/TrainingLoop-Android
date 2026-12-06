@@ -4,7 +4,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -32,15 +37,34 @@ fun singleLineKeyboardActions(): KeyboardActions {
     )
 }
 
-/** Dragging the scrolling content closes the keyboard (DESIGN V7). */
+/**
+ * Dragging the scrolling content closes the keyboard (DESIGN V7). Only a finger's drag counts: the scroll that
+ * brings a focused field above the keyboard also arrives as `UserInput`, and closing the keyboard then would
+ * lose the focus of every field the keyboard covers.
+ */
 @Composable
 fun Modifier.hideKeyboardOnScroll(): Modifier {
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    return nestedScroll(
+    val fingerDown = remember { BooleanArray(1) }
+    return pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            fingerDown[0] = true
+            try {
+                do {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                } while (event.changes.any { it.pressed })
+            } finally {
+                fingerDown[0] = false
+            }
+        }
+    }.nestedScroll(
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (source == NestedScrollSource.UserInput && available != Offset.Zero) hideKeyboard(focusManager, keyboard)
+                if (fingerDown[0] && source == NestedScrollSource.UserInput && available != Offset.Zero) {
+                    hideKeyboard(focusManager, keyboard)
+                }
                 return Offset.Zero
             }
         },

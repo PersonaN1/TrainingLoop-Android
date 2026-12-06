@@ -61,4 +61,9 @@ class AppNavigator(private val navController: NavController) {
     // ---- History ----
 
     fun openWorkoutRecord(workoutId: UUID) = navController.navigate(Route.WorkoutRecord(workoutId.toString()))
+
+    /** History's "+": a past workout typed in by hand. */
+    fun addWorkoutRecord() = navController.navigate(Route.RecordEditor())
+
+    fun editWorkoutRecord(workoutId: UUID) = navController.navigate(Route.RecordEditor(workoutId.toString()))
 }
