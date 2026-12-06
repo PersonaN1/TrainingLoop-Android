@@ -206,7 +206,7 @@ class WorkoutControllerTest {
         val content = assertNotNull(f.state.activity).content
         assertEquals(f.at(10), content.rest?.start)
         assertEquals(2, content.setNumber)
-        assertEquals("60 kg × 5", content.plan)
+        assertEquals("60\u00A0kg\u00A0×\u00A05", content.plan)
     }
 
     @Test
@@ -360,13 +360,13 @@ class WorkoutControllerTest {
         val content = assertNotNull(f.state.activity).content
         assertEquals("Press", content.exerciseName)
         assertEquals("Superset · next Pull-ups", content.supersetNext)
-        assertEquals("20 kg × 10", content.plan)
+        assertEquals("20\u00A0kg\u00A0×\u00A010", content.plan)
 
         f.controller.toggle(f.sets(0, 0)[0].id)
         assertEquals(30, f.state.rest?.totalSeconds)
         assertEquals(ActiveWorkout.Position(0, 1, 0), f.workout.nextPosition)
         assertEquals("Pull-ups", f.state.activity?.content?.exerciseName)
-        assertEquals("× 8", f.state.activity?.content?.plan)
+        assertEquals("×\u00A08", f.state.activity?.content?.plan)
         assertEquals("Superset · next Press", f.state.activity?.content?.supersetNext)
 
         f.controller.toggle(f.sets(0, 1)[0].id)
@@ -392,12 +392,12 @@ class WorkoutControllerTest {
         val set = f.sets()[0]
         assertTrue(set.bySide)
         assertFalse(set.isSplit)
-        assertEquals("14 kg × 10", f.state.activity?.content?.plan)
+        assertEquals("14\u00A0kg\u00A0×\u00A010", f.state.activity?.content?.plan)
 
         f.controller.setSplit(set.id, true)
         assertTrue(f.sets()[0].isSplit)
         f.controller.updateEntered(set.id) { it.copy(right = it.right?.copy(weightKg = 12.0, reps = 9)) }
-        assertEquals("L 14 kg × 10 · R 12 kg × 9", f.state.activity?.content?.plan)
+        assertEquals("L\u00A014\u00A0kg\u00A0×\u00A010 · R\u00A012\u00A0kg\u00A0×\u00A09", f.state.activity?.content?.plan)
         assertTrue(f.state.activity?.content?.canComplete == true)
 
         // A side without reps can't be ticked.
@@ -425,7 +425,7 @@ class WorkoutControllerTest {
         val f = fixture()
         val plank = f.exercise("Plank", measure = Measure.Time, weighted = false)
         f.controller.start(f.template(definition(single(plank.id, PlannedSet(seconds = 45), PlannedSet(seconds = 45), restSeconds = 60))))
-        assertEquals("45 s", f.state.activity?.content?.plan)
+        assertEquals("45\u00A0s", f.state.activity?.content?.plan)
         assertTrue(f.state.activity?.content?.canStartTimer == true)
         val id = f.sets()[0].id
         f.controller.startSetTimer(id)
@@ -514,7 +514,7 @@ class WorkoutControllerTest {
         val f = fixture()
         val pushUps = f.exercise("Push-ups", measure = Measure.RepsAndTime, weighted = true)
         f.controller.start(f.template(definition(single(pushUps.id, PlannedSet(seconds = 30, weightKg = 16.0)))))
-        assertEquals("16 kg · 30 s", f.state.activity?.content?.plan)
+        assertEquals("16\u00A0kg · 30\u00A0s", f.state.activity?.content?.plan)
         f.controller.startSetTimer(f.sets()[0].id)
         advanceSeconds(10)
         f.controller.stopSetTimer()
@@ -1055,10 +1055,10 @@ class WorkoutControllerTest {
         val f = fixture()
         f.startSquats()
         runCurrent()
-        assertEquals("60 kg × 5", f.state.activity?.content?.plan)
+        assertEquals("60\u00A0kg\u00A0×\u00A05", f.state.activity?.content?.plan)
         f.settings.value = f.settings.value.copy(weightUnit = WeightUnit.Lb)
         runCurrent()
-        assertEquals("132.28 lb × 5", f.state.activity?.content?.plan)
+        assertEquals("132.28\u00A0lb\u00A0×\u00A05", f.state.activity?.content?.plan)
     }
 
     private fun today(f: Fixture): CalendarDay = CalendarDay(f.clock.now(), CoreCalendar(ZoneOffset.UTC))

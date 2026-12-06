@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Glyph of the current iOS icon (TrainingLoop docs/icon/AppIcon.svg, 1024 grid), centred in the 72dp visible area. -->
+<!-- Adaptive icon foreground: the TL glyph of the iOS icon.
+     Source: TrainingLoop (iOS) docs/icon/AppIcon.svg, 1024 grid, rects copied 1:1.
+     The 1024 artwork is centred in a 1620 viewport (translate 298), so it spans 68.3 dp of the 108 dp canvas and the
+     farthest glyph corner sits 31.9 dp from the centre, inside the 33 dp safe circle. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="1536"
-    android:viewportHeight="1536">
-    <group android:translateX="256" android:translateY="256">
+    android:viewportWidth="1620"
+    android:viewportHeight="1620">
+    <group android:translateX="298" android:translateY="298">
+        <!-- T: bar and stem -->
         <path android:fillColor="#FF6B52" android:pathData="M164,184h594v123h-594z" />
         <path android:fillColor="#FF6B52" android:pathData="M338,184h123v656h-123z" />
+        <!-- L: stem and foot -->
         <path android:fillColor="#FFFFFF" android:pathData="M563,389h123v451h-123z" />
         <path android:fillColor="#FFFFFF" android:pathData="M563,717h297v123h-297z" />
     </group>

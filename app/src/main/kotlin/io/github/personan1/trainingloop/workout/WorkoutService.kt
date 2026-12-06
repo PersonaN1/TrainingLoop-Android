@@ -1,5 +1,6 @@
 package io.github.personan1.trainingloop.workout
 
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.Service
@@ -34,6 +35,17 @@ interface WorkoutServiceHost {
 
     /** The clock of [workoutController]: the wake lock's timeout is counted against it. */
     val workoutClock: WorkoutClock get() = SystemWorkoutClock
+
+    /**
+     * An activity of the app is visible: "Rest is over" ([RestOverNotice]) is posted only when it is not. The
+     * process is then above its foreground service's importance.
+     */
+    val isAppInForeground: Boolean
+        get() {
+            val info = ActivityManager.RunningAppProcessInfo()
+            ActivityManager.getMyMemoryState(info)
+            return info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+        }
 
     /** Plays the signals (sound, voice, vibration: `WorkoutAudio` + `WorkoutHaptics`); called once per service. */
     fun createWorkoutSignalPlayer(context: Context): WorkoutSignalPlayer = WorkoutSignalPlayer.Silent
@@ -75,6 +87,8 @@ interface WorkoutSignalPlayer {
  *   [SIGNAL_TAIL] after each sound. Otherwise the CPU may sleep: the notification's chronometer runs in the system.
  * - The notification's buttons come back as [ACTION_COMPLETE_SET], [ACTION_ADD_REST], [ACTION_SKIP_REST],
  *   [ACTION_START_SET_TIMER] and [ACTION_STOP_SET_TIMER] and go to [WorkoutController.perform] (iOS intents).
+ * - "Rest is over" ([RestOverNotice]): when the app can't signal the end of a rest or a set timer itself and is not
+ *   in front, a one-shot notification does (SPEC D5).
  * - Sticky: after the process was killed with a workout running the system restarts it; the controller reads the
  *   stored workout and [WorkoutController.restore] resumes its timers.
  */
@@ -85,6 +99,8 @@ class WorkoutService : Service() {
     private lateinit var notification: WorkoutNotification
     private lateinit var wakeLock: WorkoutWakeLock
     private lateinit var player: WorkoutSignalPlayer
+    private lateinit var restOver: RestOverNotice
+    private var settings = AppSettingsValues()
     private val effects = Effects()
     private var isForeground = false
     private var isEnding = false
@@ -108,8 +124,10 @@ class WorkoutService : Service() {
             .apply { setReferenceCounted(false) }
         wakeLock = WorkoutWakeLock(AndroidLock(lock), host.workoutClock)
         player = host.createWorkoutSignalPlayer(this)
+        restOver = RestOverNotice(RestOverPoster())
         // Replays the current state at once: the notification goes up before onStartCommand returns.
         controller.attach(effects)
+        scope.launch { host.workoutSettings.collect { settings = it } }
         scope.launch {
             host.workoutSettings.map { it.showOnLockScreen }.distinctUntilChanged().collect { show ->
                 showOnLockScreen = show
@@ -146,10 +164,14 @@ class WorkoutService : Service() {
             render(state)
             wakeLock.follow(state.signalsUntil)
             player.onStateChanged(state)
+            restOver.onStateChanged(state)
         }
 
         override fun onSignal(signal: WorkoutSignal) {
             player.play(signal)
+            restOver.onSignal(signal, settings, host.isAppInForeground) {
+                controller.state.value.activity?.content?.takeIf { it.exerciseName != null }?.let(notification::nextText)
+            }
             // A set on time at zero: the same state, but its chronometer now counts up (no "-0:05").
             controller.state.value.takeIf { it.workout != null }?.let(::render)
             // Long enough for the sound to start playing; the audio system keeps the device awake while it plays.
@@ -158,6 +180,7 @@ class WorkoutService : Service() {
 
         override fun onWorkoutEnded() {
             isEnding = true
+            restOver.onWorkoutEnded()
             // The final sound (WorkoutSignal.Finished) came just before: only its tail is left.
             wakeLock.shortenTo(SIGNAL_TAIL)
             // After the controller call returns, so the last signal has been handed to the player.
@@ -208,6 +231,16 @@ class WorkoutService : Service() {
             isForeground = false
         }
         stopSelf()
+    }
+
+    private inner class RestOverPoster : RestOverNotice.Poster {
+        private val manager get() = getSystemService(NotificationManager::class.java)
+
+        override fun post(kind: RestOverNotice.Kind, next: String?, silent: Boolean) {
+            manager.notify(WorkoutNotification.REST_OVER_NOTIFICATION_ID, notification.buildRestOver(kind, next, silent))
+        }
+
+        override fun cancel() = manager.cancel(WorkoutNotification.REST_OVER_NOTIFICATION_ID)
     }
 
     private class AndroidLock(private val lock: PowerManager.WakeLock) : WorkoutWakeLock.Lock {

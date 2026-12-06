@@ -41,6 +41,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Back in the app: a delivered "Rest is over" has done its job (iOS `clearDelivered`).
+        WorkoutNotification.cancelRestOver(this)
         val workout = container.workout
         if (workout.state.value.workout == null) return
         // The service may have been refused while the app was in the background; starting it again is harmless.

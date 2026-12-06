@@ -55,7 +55,7 @@
     <string name="exercises_editor_note">Заметка</string>
     <string name="exercises_editor_muscles">Целевые мышцы</string>
     <string name="exercises_editor_both_sides">Левая и правая</string>
-    <string name="exercises_editor_both_sides_hint">Включите, если вес или повторы на левой и правой стороне могут отличаться.</string>
+    <string name="exercises_editor_both_sides_hint">Две гантели или одна рука по очереди: подход считается за каждую сторону. Если стороны сделали по-разному, удержите подход, чтобы разделить его на Л и П.</string>
     <string name="exercises_editor_builtin_type_hint">Типы: на повторы, на время, повторы и время. У встроенного упражнения тип поменять нельзя.</string>
     <!-- Подсказки (iOS Tips.swift) -->
     <string name="exercises_tip_stats_title">Прогресс упражнения</string>

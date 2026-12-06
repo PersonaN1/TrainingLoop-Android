@@ -2,7 +2,7 @@
 
 ## Workflows
 
-- `.github/workflows/ci.yml` - runs on pull requests and pushes to `main`. JDK 21 (Temurin), Gradle cache via `gradle/actions/setup-gradle`, installs Android platform 37.1 if the runner lacks it, then runs `./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug :app:lintDebug`. Test and lint reports are uploaded as an artifact on failure. Read-only permissions.
+- `.github/workflows/ci.yml` - runs on pull requests and pushes to `main`. JDK 21 (Temurin), Gradle cache via `gradle/actions/setup-gradle`, installs Android platform 37.1 if the runner lacks it, then runs `./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug :app:lintDebug`. Test and lint reports are uploaded as an artifact on failure. Read-only permissions. GitHub Actions sets `CI=true`, and `WorkoutSummaryViewModelTest` skips itself when `CI` is set (it stalls now and then on runners only), so run `:app:testDebugUnitTest` locally before every PR.
 - `.github/workflows/release.yml` - runs when a `v*` tag is pushed (or manually via `workflow_dispatch` with an existing tag). Decodes the keystore, builds a signed release APK and AAB, verifies the APK signature with `apksigner`, and creates a GitHub Release with:
   - `TrainingLoop-<version>.apk`
   - `TrainingLoop.apk` (stable name: `https://github.com/PersonaN1/TrainingLoop-Android/releases/latest/download/TrainingLoop.apk`)

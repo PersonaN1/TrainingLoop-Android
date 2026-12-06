@@ -68,18 +68,18 @@ class WorkoutTextsTest {
     fun englishTexts() {
         assertEquals("Free Workout", texts.freeWorkoutName())
         assertEquals("Superset · next Pull-ups", texts.supersetNext("Pull-ups"))
-        assertEquals("L a · R b", texts.splitPlan("a", "b"))
-        assertEquals("45 s", texts.seconds(45))
-        assertEquals("62.5 kg", texts.weight(62.5, WeightUnit.Kg))
-        assertEquals("132.28 lb", texts.weight(60.0, WeightUnit.Lb))
+        assertEquals("L\u00A0a · R\u00A0b", texts.splitPlan("a", "b"))
+        assertEquals("45\u00A0s", texts.seconds(45))
+        assertEquals("62.5\u00A0kg", texts.weight(62.5, WeightUnit.Kg))
+        assertEquals("132.28\u00A0lb", texts.weight(60.0, WeightUnit.Lb))
     }
 
     @Test
     @Config(qualifiers = "ru")
     fun russianTexts() {
         assertEquals("Свободная тренировка", texts.freeWorkoutName())
-        assertEquals("Л a · П b", texts.splitPlan("a", "b"))
-        assertEquals("45 с", texts.seconds(45))
+        assertEquals("Л\u00A0a · П\u00A0b", texts.splitPlan("a", "b"))
+        assertEquals("45\u00A0с", texts.seconds(45))
     }
 
     @Test
