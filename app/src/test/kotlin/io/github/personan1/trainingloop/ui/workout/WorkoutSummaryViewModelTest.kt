@@ -31,7 +31,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.test.setMain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -63,6 +63,17 @@ class WorkoutSummaryViewModelTest {
 
     private fun TestScope.fixture() = Fixture(this, db)
 
+    /**
+     * Waits in real time (not the virtual test clock) for Room work on other threads. A wait that sticks fails
+     * with a thread dump instead of hanging until the runTest timeout, so a CI-only stall shows where it is.
+     */
+    private suspend fun <T> awaitReal(block: suspend () -> T): T =
+        withContext(Dispatchers.Default) { withTimeoutOrNull(20_000) { block() } } ?: kotlin.test.fail(threadDump())
+
+    private fun threadDump(): String = Thread.getAllStackTraces().entries.joinToString("\n\n", "Wait timed out. Threads:\n") { (t, st) ->
+        "${t.name} ${t.state}\n" + st.take(25).joinToString("\n") { "  at $it" }
+    }
+
     private fun Fixture.summary() = create { WorkoutSummaryViewModel(controller, templates, workouts, exercises) }
 
     /** "Legs": Squat 2 × 60 kg × 5, started. */
@@ -84,7 +95,7 @@ class WorkoutSummaryViewModelTest {
         vm.setName("  Heavy day  ")
         vm.setNote(" Knees fine \n")
         vm.save()
-        f.controller.state.first { it.workout == null }
+        awaitReal { f.controller.state.first { it.workout == null } }
         val saved = db.workoutDao().finished().single()
         assertEquals("Heavy day", saved.name)
         assertEquals("Knees fine", saved.note)
@@ -100,7 +111,7 @@ class WorkoutSummaryViewModelTest {
         val vm = create { WorkoutSummaryViewModel(f.controller, f.templates, f.workouts, f.exercises, onSaved = { saved++ }) }
         // Nothing ticked: refused, the tip stays.
         vm.save()
-        vm.ui.first { !it.saving }
+        awaitReal { vm.ui.first { !it.saving } }
         assertEquals(0, saved)
         vm.dismissSaveFailed()
         vm.backToWorkout()
@@ -108,11 +119,10 @@ class WorkoutSummaryViewModelTest {
         f.controller.finish()
         assertTrue(f.controller.state.value.finishingAt != null)
         vm.save()
-        // Bounded waits in real time (Default, not the virtual test clock): a stuck save fails with its state instead of hanging until the runTest timeout.
-        val done = withContext(Dispatchers.Default) { withTimeout(10_000) { vm.ui.first { !it.saving } } }
+        val done = awaitReal { vm.ui.first { !it.saving } }
         assertFalse(done.saveFailed)
         assertEquals(1, saved)
-        withContext(Dispatchers.Default) { withTimeout(10_000) { f.controller.state.first { it.workout == null } } }
+        awaitReal { f.controller.state.first { it.workout == null } }
     }
 
     @Test
@@ -124,7 +134,7 @@ class WorkoutSummaryViewModelTest {
         val vm = f.summary()
         vm.setName("   ")
         vm.save()
-        f.controller.state.first { it.workout == null }
+        awaitReal { f.controller.state.first { it.workout == null } }
         assertEquals("Legs", db.workoutDao().finished().single().name)
     }
 
@@ -136,7 +146,7 @@ class WorkoutSummaryViewModelTest {
         f.controller.finish()
         val vm = f.summary()
         vm.save()
-        val ui = vm.ui.first { !it.saving }
+        val ui = awaitReal { vm.ui.first { !it.saving } }
         assertTrue(ui.saveFailed)
         assertNotNull(f.state.workout)
         vm.dismissSaveFailed()
@@ -150,7 +160,7 @@ class WorkoutSummaryViewModelTest {
         f.controller.toggle(f.sets()[0].id)
         f.controller.finish()
         val vm = f.summary()
-        vm.ui.first { it.template != null }
+        awaitReal { vm.ui.first { it.template != null } }
         assertFalse(vm.templateDiffers())
         assertFalse(vm.offersSaveAsTemplate())
         f.controller.dismissSummary()
@@ -159,7 +169,7 @@ class WorkoutSummaryViewModelTest {
         assertTrue(vm.templateDiffers())
         vm.setUpdateTemplate(true)
         vm.save()
-        f.controller.state.first { it.workout == null }
+        awaitReal { f.controller.state.first { it.workout == null } }
         assertEquals(3, f.templates.get(template.id)?.definition?.exercises?.single()?.sets?.size)
     }
 
@@ -173,12 +183,12 @@ class WorkoutSummaryViewModelTest {
         f.controller.finish()
         val vm = f.summary()
         assertTrue(vm.offersSaveAsTemplate())
-        vm.ui.first { it.templateCount == 0 }
+        awaitReal { vm.ui.first { it.templateCount == 0 } }
         assertTrue(vm.ui.value.canSaveAsTemplate)
         vm.setSaveAsTemplate(true)
         assertTrue(vm.ui.value.saveAsTemplate)
         vm.save()
-        f.controller.state.first { it.workout == null }
+        awaitReal { f.controller.state.first { it.workout == null } }
         assertEquals(1, f.templates.getAll().size)
     }
 
