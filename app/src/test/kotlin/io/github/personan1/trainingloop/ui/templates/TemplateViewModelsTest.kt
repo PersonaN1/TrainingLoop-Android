@@ -164,7 +164,10 @@ class TemplateViewModelsTest {
         vm.move(b.id, a.id)
         vm.saveOrder()
         vm.state.await { it.templates!!.first().id == b.id }
-        assertEquals(b.id, h.templates.getAll().first().id)
+        // The list shows the drag order at once; the save to Room lands a moment later.
+        kotlinx.coroutines.withTimeout(10_000) {
+            while (h.templates.getAll().first().id != b.id) kotlinx.coroutines.delay(10)
+        }
 
         vm.requestDelete(a.id)
         vm.state.await { it.pendingDelete?.id == a.id }
