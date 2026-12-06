@@ -30,6 +30,8 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.test.setMain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -104,10 +106,13 @@ class WorkoutSummaryViewModelTest {
         vm.backToWorkout()
         f.controller.toggle(f.sets()[0].id)
         f.controller.finish()
+        assertTrue(f.controller.state.value.finishingAt != null)
         vm.save()
-        f.controller.state.first { it.workout == null }
-        vm.ui.first { !it.saving }
+        // Bounded waits in real time (Default, not the virtual test clock): a stuck save fails with its state instead of hanging until the runTest timeout.
+        val done = withContext(Dispatchers.Default) { withTimeout(10_000) { vm.ui.first { !it.saving } } }
+        assertFalse(done.saveFailed)
         assertEquals(1, saved)
+        withContext(Dispatchers.Default) { withTimeout(10_000) { f.controller.state.first { it.workout == null } } }
     }
 
     @Test
