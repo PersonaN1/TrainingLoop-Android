@@ -11,4 +11,40 @@
     <string name="action_select_all">Выбрать все</string>
     <string name="action_deselect_all">Снять выбор</string>
     <string name="action_delete_count">Удалить (%1$d)</string>
+
+    <!-- Workout runtime: controller texts (WorkoutTexts) -->
+    <string name="workout_free_name">Свободная тренировка</string>
+    <string name="workout_unknown_exercise">Упражнение</string>
+    <string name="workout_superset_next">Суперсет · далее %1$s</string>
+    <string name="workout_split_plan">Л %1$s · П %2$s</string>
+    <string name="workout_seconds">%1$d с</string>
+    <string name="workout_weight_kg">%1$s кг</string>
+    <string name="workout_weight_lb">%1$s фнт</string>
+
+    <!-- Workout notification (iOS Live Activity) -->
+    <string name="workout_notif_channel_name">Тренировка</string>
+    <string name="workout_notif_channel_description">Идущая тренировка: отсчёт отдыха, таймер подхода и следующий подход</string>
+    <string name="workout_notif_placeholder">Идёт тренировка</string>
+    <string name="workout_notif_rest">Отдых</string>
+    <string name="workout_notif_rest_paused">Отдых · пауза · %1$s</string>
+    <string name="workout_notif_position">%1$s · подход %2$d из %3$d</string>
+    <string name="workout_notif_next">Далее: %1$s, подход %2$d</string>
+    <string name="workout_notif_all_done">Все подходы выполнены</string>
+    <string name="workout_notif_open_to_finish">Откройте TrainingLoop, чтобы завершить</string>
+    <string name="workout_notif_enter_reps">Введите повторы в TrainingLoop</string>
+    <string name="workout_notif_action_done">Выполнено</string>
+    <string name="workout_notif_action_add_rest">+10</string>
+    <string name="workout_notif_action_skip_rest">Пропустить</string>
+    <string name="workout_notif_action_start">Старт</string>
+    <string name="workout_notif_action_stop">Стоп</string>
+
+    <!-- Workout audio: spoken after the end signal -->
+    <string name="workout_audio_rest_over">Отдых окончен</string>
+    <string name="workout_audio_time_up">Время вышло</string>
+
+    <!-- Workout start: Restricted battery warning -->
+    <string name="workout_start_restricted_title">Фоновая работа ограничена</string>
+    <string name="workout_start_restricted_message">Android может остановить таймер отдыха и его сигналы, когда экран погаснет. В настройках приложения откройте «Батарея» и выберите «Без ограничений».</string>
+    <string name="workout_start_restricted_open_settings">Настройки приложения</string>
+    <string name="workout_start_restricted_start_anyway">Всё равно начать</string>
 </resources>

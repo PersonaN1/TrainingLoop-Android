@@ -1,17 +1,34 @@
 package io.github.personan1.trainingloop
 
 import android.app.Application
+import android.content.Context
 import io.github.personan1.trainingloop.data.AppContainer
+import io.github.personan1.trainingloop.data.AppSettingsValues
+import io.github.personan1.trainingloop.workout.WorkoutController
+import io.github.personan1.trainingloop.workout.WorkoutServiceHost
+import io.github.personan1.trainingloop.workout.WorkoutSignalPlayer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 
-class TrainingLoopApplication : Application() {
+class TrainingLoopApplication : Application(), WorkoutServiceHost {
     lateinit var container: AppContainer
         private set
+
+    override val workoutController: WorkoutController get() = container.workout
+
+    override val workoutSettings: Flow<AppSettingsValues> get() = container.workoutSettings
+
+    override fun createWorkoutSignalPlayer(context: Context): WorkoutSignalPlayer =
+        container.createWorkoutSignalPlayer(context)
 
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        // A workout in progress when the process was killed comes back at launch: its timers and the service (D19).
+        MainScope().launch { container.workout.restore() }
     }
 }
