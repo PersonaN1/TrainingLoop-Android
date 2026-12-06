@@ -39,6 +39,12 @@ class MainActivity : ComponentActivity() {
         openWorkoutIfAsked(intent)
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Back in the app: a new day or time zone may have come while it was away (the midnight timer sleeps too).
+        container.dayClock.refresh()
+    }
+
     override fun onResume() {
         super.onResume()
         // Back in the app: a delivered "Rest is over" has done its job (iOS `clearDelivered`).

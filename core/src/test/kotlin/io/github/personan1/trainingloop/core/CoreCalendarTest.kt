@@ -2,6 +2,7 @@ package io.github.personan1.trainingloop.core
 
 import java.time.DayOfWeek
 import java.time.Instant
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -25,6 +26,16 @@ class CoreCalendarTest {
         val santiago = calendar("America/Santiago", DayOfWeek.SUNDAY)
         val day = santiago.interval(CoreCalendar.Unit.Day, Instant.parse("2026-09-06T12:00:00Z"))
         assertEquals(Instant.parse("2026-09-06T04:00:00Z"), day.start)
+    }
+
+    /** The region gives the first weekday; a Regional-preferences `fw` extension wins over it. */
+    @Test
+    fun firstWeekdayFollowsTheRegionAndItsExtension() {
+        assertEquals(DayOfWeek.MONDAY, CoreCalendar.firstDayOfWeek(Locale.forLanguageTag("ru-RU")))
+        assertEquals(DayOfWeek.SUNDAY, CoreCalendar.firstDayOfWeek(Locale.forLanguageTag("en-US")))
+        assertEquals(DayOfWeek.MONDAY, CoreCalendar.firstDayOfWeek(Locale.forLanguageTag("en-RU")))
+        assertEquals(DayOfWeek.SUNDAY, CoreCalendar.firstDayOfWeek(Locale.forLanguageTag("ru-RU-u-fw-sun")))
+        assertEquals(DayOfWeek.SATURDAY, CoreCalendar.current(Locale.forLanguageTag("en-US-u-fw-sat")).firstDayOfWeek)
     }
 
     @Test

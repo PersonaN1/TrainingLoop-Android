@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -113,7 +115,7 @@ internal fun ExerciseEditorContent(
         if (!state.loaded) {
             Box(Modifier.fillMaxSize().padding(padding))
         } else {
-            EditorForm(state, viewModel, Modifier.padding(padding))
+            EditorForm(state, viewModel, padding)
         }
     }
 
@@ -132,9 +134,9 @@ internal fun ExerciseEditorContent(
 }
 
 @Composable
-private fun EditorForm(state: ExerciseEditorUiState, viewModel: ExerciseEditorViewModel, modifier: Modifier) {
+private fun EditorForm(state: ExerciseEditorUiState, viewModel: ExerciseEditorViewModel, padding: PaddingValues) {
     val fields = state.fields
-    FormColumn(modifier) {
+    FormColumn(padding) {
         FormSection(
             title = null,
             footer = if (state.nameProblem == ExerciseName.Problem.Duplicate) {
@@ -219,11 +221,16 @@ private fun EditorForm(state: ExerciseEditorUiState, viewModel: ExerciseEditorVi
     }
 }
 
-/** The scrolling form: drag closes the keyboard, the keyboard doesn't cover the focused field. */
+/**
+ * The scrolling form inside the Scaffold's [padding]: drag closes the keyboard, the keyboard doesn't cover the
+ * focused field. The Scaffold's bottom inset is consumed, so the keyboard's padding doesn't add it a second time.
+ */
 @Composable
-private fun FormColumn(modifier: Modifier, content: @Composable () -> Unit) {
+private fun FormColumn(padding: PaddingValues, content: @Composable () -> Unit) {
     Column(
-        modifier = modifier
+        modifier = Modifier
+            .padding(padding)
+            .consumeWindowInsets(padding)
             .fillMaxSize()
             .imePadding()
             .hideKeyboardOnScroll()
@@ -294,7 +301,7 @@ fun BuiltinExerciseEditorScreen(exerciseId: UUID, onClose: () -> Unit) {
         if (exercise == null) {
             Box(Modifier.fillMaxSize().padding(padding))
         } else {
-            FormColumn(Modifier.padding(padding)) {
+            FormColumn(padding) {
                 FormSection(
                     title = null,
                     footer = { FooterText(stringResource(R.string.exercises_editor_builtin_type_hint)) },

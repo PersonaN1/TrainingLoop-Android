@@ -12,9 +12,11 @@ import io.github.personan1.trainingloop.data.AppSettingsValues
 import io.github.personan1.trainingloop.data.ExerciseRepository
 import io.github.personan1.trainingloop.data.HistoryRepository
 import io.github.personan1.trainingloop.data.WorkoutRepository
+import io.github.personan1.trainingloop.data.device
 import io.github.personan1.trainingloop.ui.common.ExerciseLookup
 import io.github.personan1.trainingloop.ui.common.ListSelection
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -50,7 +53,10 @@ data class HistoryListState(
     val totalCount: Int = 0,
     /** The rows read so far, newest first. */
     val rows: List<HistoryRow> = emptyList(),
+    /** The zone the rows are grouped by days in; the day titles are formatted in it too. */
     val zone: ZoneId = ZoneId.systemDefault(),
+    /** Today in [zone], for "Today" and "Yesterday": read again with the zone on a new day (`DayClock`). */
+    val today: LocalDate = LocalDate.now(zone),
     /** A delete from here is still being written: no page is read (it could hold only rows on their way out). */
     val deleteInProgress: Boolean = false,
 ) {
@@ -70,6 +76,13 @@ data class HistoryListState(
     /** "+" adds a workout by hand below the History limit (D16). */
     val canAdd: Boolean get() = loaded && totalCount < Limits.maxWorkouts
 }
+
+/**
+ * A summary with the moment and calendar it was worked out for: its labels, the current bar and the month calendar
+ * are drawn against them, not against the clock at drawing time, so they never disagree with its numbers.
+ */
+@Immutable
+data class ShownSummary(val summary: HistorySummary, val now: Instant, val calendar: CoreCalendar)
 
 /** One item of the History list, with a stable [key] and a [contentType] for the lazy list. */
 @Immutable
@@ -104,12 +117,41 @@ fun historyItems(rows: List<HistoryRow>, zone: ZoneId = ZoneId.systemDefault()):
  * is not written yet; [totalCount] still counts them, loaded or not. Kept with the rows so that the read after the
  * delete and the end of [pending] land in one write, and the count is never off by them in between.
  */
-private data class HistoryWindow(
+internal data class HistoryWindow(
     val loaded: Boolean = false,
     val totalCount: Int = 0,
     val rows: List<HistoryRow> = emptyList(),
     val pending: Set<UUID> = emptySet(),
-)
+) {
+    /**
+     * The list as shown: [gone] (deleted here, maybe not written yet) left out at once, as the iOS row goes at once,
+     * in [zone] with [today].
+     */
+    fun shown(gone: Set<UUID>, zone: ZoneId, today: LocalDate): HistoryListState {
+        if (gone.isEmpty()) return HistoryListState(loaded, totalCount, rows, zone, today)
+        val shownRows = rows.filter { it.id !in gone }
+        // While a delete is written, the count still holds all its workouts, the ones never loaded too (iOS
+        // `deleteWorkouts` changes the query at once: the count and "places left" are right at once).
+        val total = if (pending.isEmpty()) {
+            totalCount - (rows.size - shownRows.size)
+        } else {
+            (totalCount - pending.size).coerceAtLeast(shownRows.size)
+        }
+        return HistoryListState(loaded, total, shownRows, zone, today, deleteInProgress = pending.isNotEmpty())
+    }
+
+    companion object {
+        /**
+         * The window a read gives: [rows], then the count. Deletes the count already lacks ([HistoryStore.CountRead.gone])
+         * leave [pending] and the rows with it (the rows may have been read just before they were written): any read,
+         * the change tracker's too, may run before the delete's own, and must not take them off the count again.
+         */
+        fun read(rows: List<HistoryRow>, count: HistoryStore.CountRead, pending: Set<UUID>): HistoryWindow {
+            val kept = if (count.gone.isEmpty()) rows else rows.filter { it.id !in count.gone }
+            return HistoryWindow(loaded = true, totalCount = count.count, rows = kept, pending = pending - count.gone)
+        }
+    }
+}
 
 /**
  * The History tab (iOS `HistoryView`, SPEC D11, D12, D16, DESIGN V9): the finished workouts by day, read a page
@@ -130,8 +172,13 @@ class HistoryViewModel(
     private val workouts: WorkoutRepository,
     exercises: ExerciseRepository,
     settings: Flow<AppSettingsValues>,
-    private val calendar: () -> CoreCalendar = { CoreCalendar.current() },
+    private val calendar: () -> CoreCalendar = { CoreCalendar.device() },
     private val now: () -> Instant = Instant::now,
+    /**
+     * Emits when the day, time zone or first weekday may have changed (`DayClock.day`): the list is grouped again
+     * and the summary worked out again for the new day, as iOS reads `Calendar.current` and `.now` when drawing.
+     */
+    dayChanges: Flow<Any?> = flowOf(Unit),
 ) : ViewModel() {
     private val window = MutableStateFlow(HistoryWindow())
 
@@ -151,8 +198,12 @@ class HistoryViewModel(
     val period: StateFlow<SummaryPeriod> = _period.asStateFlow()
 
     /** A period shows its last summary until a new one is ready (iOS `summaries`). */
-    private val _summaries = MutableStateFlow<Map<SummaryPeriod, HistorySummary>>(emptyMap())
-    val summaries: StateFlow<Map<SummaryPeriod, HistorySummary>> = _summaries.asStateFlow()
+    private val _summaries = MutableStateFlow<Map<SummaryPeriod, ShownSummary>>(emptyMap())
+    val summaries: StateFlow<Map<SummaryPeriod, ShownSummary>> = _summaries.asStateFlow()
+
+    /** The day and calendar the list and summary are read for; a new value when [dayChanges] brings a change. */
+    private val days = dayChanges.map { calendar().let { it to it.localDate(now()) } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, calendar().let { it to it.localDate(now()) })
 
     val unit: StateFlow<WeightUnit> =
         settings.map { it.weightUnit }.stateIn(viewModelScope, SharingStarted.Eagerly, WeightUnit.Kg)
@@ -167,18 +218,10 @@ class HistoryViewModel(
     /** Deleted here and maybe not gone from the last read yet: left out at once, as the iOS row goes at once. */
     private val deleting = MutableStateFlow<Set<UUID>>(emptySet())
 
-    val list: StateFlow<HistoryListState> = combine(window, deleting) { state, gone ->
-        val zone = calendar().zone
-        if (gone.isEmpty()) return@combine HistoryListState(state.loaded, state.totalCount, state.rows, zone)
-        val rows = state.rows.filter { it.id !in gone }
-        // While a delete is written, the count still holds all its workouts, the ones never loaded too (iOS
-        // `deleteWorkouts` changes the query at once: the count and "places left" are right at once).
-        val total = if (state.pending.isEmpty()) {
-            state.totalCount - (state.rows.size - rows.size)
-        } else {
-            (state.totalCount - state.pending.size).coerceAtLeast(rows.size)
-        }
-        HistoryListState(state.loaded, total, rows, zone, deleteInProgress = state.pending.isNotEmpty())
+    // The zone and today are read on every emission, so a workout saved after midnight lands under "Today".
+    val list: StateFlow<HistoryListState> = combine(window, deleting, days) { state, gone, _ ->
+        val calendar = calendar()
+        state.shown(gone, calendar.zone, calendar.localDate(now()))
     }.stateIn(viewModelScope, SharingStarted.Eagerly, HistoryListState())
 
     /** Every finished workout's ID, for Select All and Delete (N) over all of History (iOS `allIDs`). */
@@ -206,12 +249,15 @@ class HistoryViewModel(
         // The summary of the chosen period, worked out again after every change (iOS `.task(id:)` + didSave).
         viewModelScope.launch {
             // Only while the Summary shows (iOS `HistorySummaryView.task`): a hidden one is not worked out on
-            // every edit. Coming back to it works it out again.
-            combine(_period, changes, _mode) { period, change, mode -> Triple(period, change, mode) }
+            // every edit. Coming back to it works it out again. A new day, week or month ([days]) works it out
+            // for the new period; exercise edits (groups and muscles) are among the [changes].
+            combine(_period, changes, _mode, days) { period, change, mode, _ -> Triple(period, change, mode) }
                 .mapLatest { (period, change, mode) ->
                     if (change == null || mode != HistoryMode.Summary) return@mapLatest
-                    val summary = history.summary(period, now(), calendar())
-                    _summaries.update { it + (period to summary) }
+                    val at = now()
+                    val calendar = calendar()
+                    val summary = history.summary(period, at, calendar)
+                    _summaries.update { it + (period to ShownSummary(summary, at, calendar)) }
                 }
                 .collect {}
         }
@@ -247,18 +293,18 @@ class HistoryViewModel(
     private suspend fun sync(tables: Set<String>, written: Set<UUID> = emptySet()) {
         val current = window.value
         if (!current.loaded || current.rows.isEmpty()) {
-            val count = store.count()
             val rows = store.rows(HistoryStore.PAGE)
-            window.update { HistoryWindow(loaded = true, totalCount = count, rows = rows, pending = it.pending - written) }
+            val read = store.countWithPending { window.value.pending }
+            window.update { HistoryWindow.read(rows, read, it.pending - written) }
             return
         }
         val workoutsChanged = HistoryStore.WORKOUT in tables
         val entriesChanged = HistoryStore.ENTRY in tables
         if (!workoutsChanged && !entriesChanged) return
         val rows = store.refresh(current.rows.last(), current.rows, entriesChanged)
-        // Read with the rows, so the two agree even when one write is still on its way as a later change.
-        val count = store.count()
-        window.update { HistoryWindow(loaded = true, totalCount = count, rows = rows, pending = it.pending - written) }
+        // Read after the rows, so the two agree even when one write is still on its way as a later change.
+        val read = store.countWithPending { window.value.pending }
+        window.update { HistoryWindow.read(rows, read, it.pending - written) }
     }
 
     private suspend fun appendPage() {

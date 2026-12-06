@@ -56,6 +56,7 @@ import io.github.personan1.trainingloop.ui.common.uiResources
 import io.github.personan1.trainingloop.ui.templates.tabular
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.TextStyle
 import java.time.temporal.TemporalAdjusters
 
@@ -98,12 +99,16 @@ internal fun HistorySummaryContent(vm: HistoryViewModel, unit: WeightUnit, paddi
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.summaryItems(summary: HistorySummary, period: SummaryPeriod, unit: WeightUnit) {
-    val now = Instant.now()
+/** Drawn against the moment and calendar [shown] was worked out for (iOS passes the summary's own `now`). */
+private fun androidx.compose.foundation.lazy.LazyListScope.summaryItems(shown: ShownSummary, period: SummaryPeriod, unit: WeightUnit) {
+    val summary = shown.summary
+    val now = shown.now
+    val calendar = shown.calendar
+    val zone = calendar.zone
     item(key = "title") {
         val resources = uiResources()
         Text(
-            HistoryFormat.periodTitle(resources, period, summary.interval),
+            HistoryFormat.periodTitle(resources, period, summary.interval, zone),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(top = 4.dp),
@@ -132,12 +137,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.summaryItems(summary:
             SummaryPeriod.Month -> R.string.history_volume_by_week
             SummaryPeriod.Year -> R.string.history_volume_by_month
         }
-        SummaryCard(stringResource(title)) { VolumeChart(summary.buckets, period, unit, now) }
+        SummaryCard(stringResource(title)) { VolumeChart(summary.buckets, period, unit, now, zone) }
     }
     if (period != SummaryPeriod.Year) {
         item(key = "calendar") {
             val resources = uiResources()
-            SummaryCard(HistoryFormat.monthTitle(resources, now)) { MonthCalendar(now, summary.trainingDays) }
+            SummaryCard(HistoryFormat.monthTitle(resources, now, zone)) { MonthCalendar(now, summary.trainingDays, calendar) }
         }
     }
     item(key = "groups") {
@@ -161,7 +166,7 @@ private fun SummaryCard(title: String, content: @Composable () -> Unit) {
 
 /** Bars of volume per day, week or month; the current one lighter, its value over it (iOS `volumeChart`). */
 @Composable
-private fun VolumeChart(buckets: List<HistorySummary.Bucket>, period: SummaryPeriod, unit: WeightUnit, now: Instant) {
+private fun VolumeChart(buckets: List<HistorySummary.Bucket>, period: SummaryPeriod, unit: WeightUnit, now: Instant, zone: ZoneId) {
     val resources = uiResources()
     val top = buckets.maxOfOrNull { it.volumeKg }?.takeIf { it > 0 } ?: 1.0
     val accent = MaterialTheme.colorScheme.primary
@@ -171,7 +176,7 @@ private fun VolumeChart(buckets: List<HistorySummary.Bucket>, period: SummaryPer
         verticalAlignment = Alignment.Bottom,
     ) {
         for (bucket in buckets) {
-            val label = HistoryFormat.bucketLabel(resources, period, bucket.interval, now)
+            val label = HistoryFormat.bucketLabel(resources, period, bucket.interval, now, zone)
             val value = if (bucket.volumeKg > 0) HistoryFormat.shortVolume(resources, bucket.volumeKg, unit) else ""
             val current = bucket.interval.start <= now && now < bucket.interval.end
             Column(
@@ -213,14 +218,13 @@ private fun VolumeChart(buckets: List<HistorySummary.Bucket>, period: SummaryPer
     }
 }
 
-/** The month with training days filled in (iOS `MonthCalendar`, DESIGN V9). */
+/** The month of [now] with training days filled in, in the summary's [calendar] (iOS `MonthCalendar`, DESIGN V9). */
 @Composable
-private fun MonthCalendar(month: Instant, trainingDays: Set<Instant>) {
+private fun MonthCalendar(now: Instant, trainingDays: Set<Instant>, calendar: CoreCalendar) {
     val resources = uiResources()
-    val calendar = CoreCalendar.current()
     val zone = calendar.zone
-    val today = LocalDate.now(zone)
-    val first = month.atZone(zone).toLocalDate().withDayOfMonth(1)
+    val today = calendar.localDate(now)
+    val first = today.withDayOfMonth(1)
     val firstDay = calendar.firstDayOfWeek
     val leading = (first.dayOfWeek.value - firstDay.value + 7) % 7
     val days: List<LocalDate?> = List(leading) { null } + (0 until first.lengthOfMonth()).map { first.plusDays(it.toLong()) }

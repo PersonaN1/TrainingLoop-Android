@@ -37,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -64,9 +65,10 @@ import io.github.personan1.trainingloop.ui.common.integerText
 import io.github.personan1.trainingloop.ui.common.locale
 import io.github.personan1.trainingloop.ui.common.uiResources
 import io.github.personan1.trainingloop.ui.components.singleLineKeyboardActions
+import io.github.personan1.trainingloop.ui.templates.SideInput
 import io.github.personan1.trainingloop.ui.templates.tabular
 import io.github.personan1.trainingloop.workout.WorkoutController
-import java.text.NumberFormat
+import java.util.Locale
 
 private val NumberWidth = 34.dp
 private val CheckWidth = 40.dp
@@ -338,14 +340,7 @@ private fun IntField(value: Int?, placeholder: String, label: String, range: Int
 @Composable
 private fun WeightField(kilograms: Double?, placeholder: String, label: String, unit: WeightUnit, width: Dp, onChange: (Double?) -> Unit) {
     val locale = uiResources().locale
-    val external = remember(kilograms, unit, locale) {
-        kilograms?.let {
-            NumberFormat.getNumberInstance(locale).apply {
-                isGroupingUsed = false
-                maximumFractionDigits = 2
-            }.format(WeightInput.displayValue(it, unit))
-        }.orEmpty()
-    }
+    val external = remember(kilograms, unit, locale) { weightFieldText(kilograms, unit, locale) }
     val parse = { text: String -> WeightInput.kilograms(text, unit) }
     ValueField(
         external = external,
@@ -360,8 +355,23 @@ private fun WeightField(kilograms: Double?, placeholder: String, label: String, 
 }
 
 /**
- * A grey rounded value field (iOS `.field(width:)`): keeps what is being typed ("62,") while the stored value
- * follows; takes the stored value again when it changes from elsewhere (a tick, a split, the set timer).
+ * The stored weight as its field shows it: in [unit], rounded as stored, with [locale]'s decimal separator
+ * ("22,5" in Russian); empty when nothing is entered.
+ */
+internal fun weightFieldText(kilograms: Double?, unit: WeightUnit, locale: Locale): String =
+    kilograms?.let { SideInput.weightFieldText(it, unit, locale) }.orEmpty()
+
+/**
+ * What a value field shows: while [focused], what is being typed ("62,") unless it means another value than the
+ * stored [external] (a tick, a split, the set timer changed it); once editing ends, [external] itself: the stored
+ * value, clamped, rounded and formatted for the locale, as iOS `TextField(value:format:)` shows it on commit.
+ */
+internal fun valueFieldText(typed: String, external: String, focused: Boolean, same: (String, String) -> Boolean): String =
+    if (focused && same(typed, external)) typed else external
+
+/**
+ * A grey rounded value field (iOS `.field(width:)`): keeps what is being typed while the stored value follows, and
+ * shows the stored value once it loses focus or Done is pressed ([valueFieldText]).
  */
 @Composable
 private fun ValueField(
@@ -375,7 +385,9 @@ private fun ValueField(
     onChange: (String) -> Unit,
 ) {
     var text by remember { mutableStateOf(external) }
-    LaunchedEffect(external) { if (!same(text, external)) text = external }
+    var focused by remember { mutableStateOf(false) }
+    // Again when the stored value arrives after focus is gone: the last keystroke's value may land a frame later.
+    LaunchedEffect(external, focused) { text = valueFieldText(text, external, focused, same) }
     val style = MaterialTheme.typography.bodyLarge.tabular().copy(
         textAlign = TextAlign.Center,
         color = MaterialTheme.colorScheme.onSurface,
@@ -387,7 +399,10 @@ private fun ValueField(
             text = filtered
             onChange(filtered)
         },
-        modifier = Modifier.width(width).semantics { contentDescription = label },
+        modifier = Modifier
+            .width(width)
+            .onFocusChanged { focused = it.isFocused }
+            .semantics { contentDescription = label },
         textStyle = style,
         singleLine = true,
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),

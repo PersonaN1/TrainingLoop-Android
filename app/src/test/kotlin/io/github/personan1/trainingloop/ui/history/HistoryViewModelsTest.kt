@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.core.app.ApplicationProvider
 import io.github.personan1.trainingloop.core.CalendarDay
 import io.github.personan1.trainingloop.core.CoreCalendar
+import io.github.personan1.trainingloop.core.MuscleGroup
 import io.github.personan1.trainingloop.core.SummaryPeriod
 import io.github.personan1.trainingloop.core.TemplateDefinition
 import io.github.personan1.trainingloop.data.AppSettingsValues
@@ -245,12 +246,86 @@ class HistoryViewModelsTest {
         vm.list.await { it.loaded }
         assertTrue(vm.summaries.value.isEmpty())
         vm.setMode(HistoryMode.Summary)
-        val month = vm.summaries.await { SummaryPeriod.Month in it }.getValue(SummaryPeriod.Month)
+        val month = vm.summaries.await { SummaryPeriod.Month in it }.getValue(SummaryPeriod.Month).summary
         assertEquals(1, month.workoutCount)
         assertEquals(1000.0, month.volumeKg)
         vm.setPeriod(SummaryPeriod.Year)
-        val year = vm.summaries.await { SummaryPeriod.Year in it }.getValue(SummaryPeriod.Year)
+        val year = vm.summaries.await { SummaryPeriod.Year in it }.getValue(SummaryPeriod.Year).summary
         assertEquals(1, year.workoutCount)
+    }
+
+    /** A view model whose zone, clock and day signal the test moves (the app's `DayClock`). */
+    private class Clock(var calendar: CoreCalendar, var now: Instant) {
+        val changes = MutableStateFlow(0)
+
+        fun move(calendar: CoreCalendar = this.calendar, now: Instant = this.now) {
+            this.calendar = calendar
+            this.now = now
+            changes.value += 1
+        }
+    }
+
+    private fun history(clock: Clock) = create {
+        HistoryViewModel(
+            HistoryStore(h.db), h.history, h.workouts, h.exercises, settings,
+            calendar = { clock.calendar }, now = { clock.now }, dayChanges = clock.changes,
+        )
+    }
+
+    @Test
+    fun listIsGroupedAgainInANewTimeZoneAndDay() = runBlocking {
+        val squat = h.exercise("Squat")
+        h.db.insertFinishedWorkout(day(12, hour = 1), contents(squat.id, 50.0), name = "Night")
+        h.db.insertFinishedWorkout(day(11, hour = 22), contents(squat.id, 50.0), name = "Evening")
+        val clock = Clock(calendar, day(12))
+        val vm = history(clock)
+        val utc = vm.list.await { it.loaded && it.rows.size == 2 }
+        assertEquals(2, utc.days.size)
+        assertEquals(day(12).atZone(ZoneOffset.UTC).toLocalDate(), utc.today)
+        // Moscow: 22:00 UTC on the 11th is 01:00 on the 12th, the same day as the other.
+        val moscow = java.time.ZoneId.of("Europe/Moscow")
+        clock.move(calendar = CoreCalendar(moscow))
+        val moved = vm.list.await { it.zone == moscow }
+        assertEquals(listOf(2), moved.days.map { it.rows.size })
+        assertEquals(day(12, hour = 0).atZone(moscow).toLocalDate().atStartOfDay(moscow).toInstant(), moved.days.single().date)
+        // Past midnight: today moves with the clock.
+        clock.move(now = day(13, hour = 6))
+        assertEquals(day(13).atZone(moscow).toLocalDate(), vm.list.await { it.today.dayOfMonth == 13 }.today)
+    }
+
+    @Test
+    fun summaryIsWorkedOutAgainInANewWeek() = runBlocking {
+        val squat = h.exercise("Squat")
+        // 2026-10-19 is a Monday; the 20th a Tuesday.
+        h.addWorkout(19, squat.id, 100.0)
+        val clock = Clock(calendar, day(20))
+        val vm = history(clock)
+        vm.setPeriod(SummaryPeriod.Week)
+        vm.setMode(HistoryMode.Summary)
+        val before = vm.summaries.await { SummaryPeriod.Week in it }.getValue(SummaryPeriod.Week)
+        assertEquals(1, before.summary.workoutCount)
+        assertEquals(day(20), before.now)
+        // The app stays alive into the next week: the summary is of the new (empty) week, drawn against its now.
+        clock.move(now = day(26, hour = 9))
+        val after = vm.summaries.await { it[SummaryPeriod.Week]?.now == day(26, hour = 9) }.getValue(SummaryPeriod.Week)
+        assertEquals(0, after.summary.workoutCount)
+        assertEquals(day(26, hour = 0), after.summary.interval.start)
+    }
+
+    @Test
+    fun summaryFollowsAnEditedMuscleGroup() = runBlocking {
+        val squat = h.exercise("Squat")
+        h.addWorkout(19, squat.id, 100.0, sets = 3)
+        val vm = history()
+        vm.setMode(HistoryMode.Summary)
+        val legs = vm.summaries.await { it[SummaryPeriod.Month]?.summary?.setsByGroup?.isNotEmpty() == true }
+        assertEquals(MuscleGroup.Legs, legs.getValue(SummaryPeriod.Month).summary.setsByGroup.single().group)
+        // Only the exercise changes, no workout table: the summary is still worked out again.
+        h.db.exerciseDao().update(squat.copy(primaryGroupRaw = MuscleGroup.Shoulders.rawValue))
+        val shoulders = vm.summaries.await { month ->
+            month[SummaryPeriod.Month]?.summary?.setsByGroup?.map { it.group } == listOf(MuscleGroup.Shoulders)
+        }
+        assertEquals(3, shoulders.getValue(SummaryPeriod.Month).summary.setsByGroup.single().sets)
     }
 
     // ---- Record screen ----

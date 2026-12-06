@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.personan1.trainingloop.R
 import io.github.personan1.trainingloop.core.CalendarDay
 import io.github.personan1.trainingloop.core.CoreCalendar
+import io.github.personan1.trainingloop.data.device
 import io.github.personan1.trainingloop.ui.common.appViewModel
 import io.github.personan1.trainingloop.ui.common.uiResources
 import io.github.personan1.trainingloop.ui.components.TrainingLoopCard
@@ -41,7 +42,7 @@ import kotlin.math.abs
  */
 @Composable
 fun WeekPlanSection(onShowDay: (CalendarDay) -> Unit, modifier: Modifier = Modifier) {
-    val vm = appViewModel(key = "week-plan") { c -> WeekPlanViewModel(ScheduleStore(c.database)) }
+    val vm = appViewModel(key = "week-plan") { c -> WeekPlanViewModel(ScheduleStore(c.database), dayChanges = c.dayClock.day) }
     val state by vm.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refresh() }
     WeekPlanContent(state, onShowDay, onNextWeek = vm::nextWeek, onPreviousWeek = vm::previousWeek, modifier = modifier)
@@ -56,7 +57,7 @@ private fun WeekPlanContent(
     modifier: Modifier = Modifier,
 ) {
     val resources = uiResources()
-    val calendar = state.snapshot?.calendar ?: CoreCalendar.current()
+    val calendar = state.snapshot?.calendar ?: CoreCalendar.device()
     val threshold = with(LocalDensity.current) { 30.dp.toPx() }
     val next by rememberUpdatedState(onNextWeek)
     val previous by rememberUpdatedState(onPreviousWeek)

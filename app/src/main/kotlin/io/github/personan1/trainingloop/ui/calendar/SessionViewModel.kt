@@ -10,6 +10,7 @@ import io.github.personan1.trainingloop.data.ExerciseRepository
 import io.github.personan1.trainingloop.data.SessionEntity
 import io.github.personan1.trainingloop.data.SessionRepository
 import io.github.personan1.trainingloop.data.TemplateEntity
+import io.github.personan1.trainingloop.data.device
 import io.github.personan1.trainingloop.ui.common.ExerciseLookup
 import java.time.Instant
 import java.util.UUID
@@ -19,8 +20,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 sealed interface SessionUiState {
@@ -62,10 +65,12 @@ class SessionViewModel(
     store: ScheduleStore,
     private val sessions: SessionRepository,
     exercises: ExerciseRepository,
-    private val calendar: () -> CoreCalendar = { CoreCalendar.current() },
+    private val calendar: () -> CoreCalendar = { CoreCalendar.device() },
     private val now: () -> Instant = Instant::now,
+    /** Emits when the day, time zone or first weekday may have changed (`DayClock.day`). */
+    dayChanges: Flow<Any?> = flowOf(Unit),
 ) : ViewModel() {
-    private val today = MutableStateFlow(CalendarDay(now(), calendar()))
+    private val refreshes = MutableStateFlow(0)
     private val closeChannel = Channel<Unit>(Channel.CONFLATED)
     private var closing = false
 
@@ -74,7 +79,7 @@ class SessionViewModel(
 
     val state: StateFlow<SessionUiState> = combine(
         sessions.observe(sessionId),
-        store.snapshots(today, calendar),
+        store.snapshots(combine(dayChanges, refreshes) { day, refresh -> day to refresh }, calendar, now),
         exercises.observeAll(),
     ) { session, snapshot, all ->
         if (session == null) {
@@ -99,9 +104,8 @@ class SessionViewModel(
         closeChannel.trySend(Unit)
     }
 
-    fun refresh() {
-        today.value = CalendarDay(now(), calendar())
-    }
+    /** Back on screen: today may have changed. */
+    fun refresh() = refreshes.update { it + 1 }
 
     private fun loaded(): SessionUiState.Loaded? = state.value as? SessionUiState.Loaded
 

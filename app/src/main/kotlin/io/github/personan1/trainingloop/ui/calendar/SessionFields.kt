@@ -47,6 +47,7 @@ import io.github.personan1.trainingloop.R
 import io.github.personan1.trainingloop.core.CalendarDay
 import io.github.personan1.trainingloop.core.CoreCalendar
 import io.github.personan1.trainingloop.data.TemplateEntity
+import io.github.personan1.trainingloop.data.device
 import io.github.personan1.trainingloop.ui.common.uiResources
 import io.github.personan1.trainingloop.ui.components.MinRowHeight
 import io.github.personan1.trainingloop.ui.components.SingleLineKeyboardOptions
@@ -118,7 +119,7 @@ internal fun NameField(value: String, onChange: (String) -> Unit, enabled: Boole
 
 /** The date row: today's style ("Fri, 11 Dec"), a date picker on tap. */
 @Composable
-internal fun DateRow(day: CalendarDay, onPick: (CalendarDay) -> Unit, calendar: CoreCalendar = CoreCalendar.current()) {
+internal fun DateRow(day: CalendarDay, onPick: (CalendarDay) -> Unit, calendar: CoreCalendar = CoreCalendar.device()) {
     val resources = uiResources()
     var picking by rememberSaveable { mutableStateOf(false) }
     ValueRow(

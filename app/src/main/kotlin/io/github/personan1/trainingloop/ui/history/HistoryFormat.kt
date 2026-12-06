@@ -17,6 +17,7 @@ import io.github.personan1.trainingloop.core.SummaryPeriod
 import io.github.personan1.trainingloop.core.TemplateDefinition
 import io.github.personan1.trainingloop.core.setCount
 import io.github.personan1.trainingloop.core.WeightUnit
+import io.github.personan1.trainingloop.data.device
 import io.github.personan1.trainingloop.ui.common.locale
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -118,7 +119,7 @@ object HistoryFormat {
         pattern(resources, "dMMMy").format(date.atZone(zone))
 
     /** "Fri, 4 Dec" (iOS `CalendarFormat.day`). */
-    fun calendarDay(resources: Resources, day: CalendarDay, calendar: CoreCalendar = CoreCalendar.current()): String =
+    fun calendarDay(resources: Resources, day: CalendarDay, calendar: CoreCalendar = CoreCalendar.device()): String =
         pattern(resources, "EEEdMMM").format(day.date(calendar).atZone(calendar.zone))
 
     /** "1 – 31 October 2026": the export's chosen days; [interval]'s end is exclusive. */

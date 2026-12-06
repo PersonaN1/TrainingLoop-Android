@@ -11,6 +11,7 @@ import io.github.personan1.trainingloop.data.TemplateEntity
 import io.github.personan1.trainingloop.data.TrainingLoopDatabase
 import io.github.personan1.trainingloop.data.WorkoutEntity
 import java.time.DayOfWeek
+import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -141,9 +142,15 @@ class ScheduleStore(database: TrainingLoopDatabase) {
     private val workouts = database.workoutDao()
     private val templates = database.templateDao()
 
-    /** A new snapshot whenever sessions, finished workouts, templates or [today] change. */
-    fun snapshots(today: Flow<CalendarDay>, calendar: () -> CoreCalendar): Flow<ScheduleSnapshot> =
-        combine(sessions.observeAll(), workouts.observeFinished(), templates.observeAll(), today) { s, w, t, day ->
-            ScheduleSnapshot(s, w, t, day, calendar())
+    /**
+     * A new snapshot whenever sessions, finished workouts or templates change, or [ticks] emits (a new day, time
+     * zone or first weekday; a screen back on view). Today and the calendar are read for every snapshot, as iOS
+     * builds `ScheduleSnapshot` with `CalendarDay(.now)` on every render: a workout saved after midnight moves the
+     * week to the new day at once.
+     */
+    fun snapshots(ticks: Flow<Any?>, calendar: () -> CoreCalendar, now: () -> Instant): Flow<ScheduleSnapshot> =
+        combine(sessions.observeAll(), workouts.observeFinished(), templates.observeAll(), ticks) { s, w, t, _ ->
+            val current = calendar()
+            ScheduleSnapshot(s, w, t, CalendarDay(now(), current), current)
         }
 }

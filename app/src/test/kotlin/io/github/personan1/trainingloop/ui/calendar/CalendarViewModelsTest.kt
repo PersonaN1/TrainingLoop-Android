@@ -184,6 +184,33 @@ class CalendarViewModelsTest {
         assertEquals(1, vm.state.await { it.weekOffset == 1 }.weekOffset)
     }
 
+    /** iOS builds the week with `CalendarDay(.now)` on every render: a workout saved after midnight moves it. */
+    @Test
+    fun weekStripMovesWhenAWorkoutIsSavedAfterMidnight() = runBlocking<Unit> {
+        now = at(20, 23)
+        val vm = weekVm()
+        assertEquals((14..20).map(::day), vm.state.await { it.snapshot != null }.days)
+        // Sunday 23:57 into Monday: the workout ends after midnight; no resume, no day signal.
+        now = at(21, 0).plusSeconds(120)
+        h.db.insertFinishedWorkout(at(20, 23), TemplateDefinition())
+        val state = vm.state.await { it.today == day(21) }
+        assertEquals((21..27).map(::day), state.days)
+        assertEquals(day(21), state.calendarTarget)
+    }
+
+    @Test
+    fun aDaySignalMovesTheWeekAndTheCalendar() = runBlocking<Unit> {
+        val changes = kotlinx.coroutines.flow.MutableStateFlow(0)
+        val week = create { WeekPlanViewModel(scheduleStore(), calendar = { calendar }, now = { now }, dayChanges = changes) }
+        val month = create { CalendarViewModel(scheduleStore(), calendar = { calendar }, now = { now }, dayChanges = changes) }
+        week.state.await { it.snapshot != null }
+        month.state.await { it.snapshot != null }
+        now = at(22, 9)
+        changes.value = 1
+        assertEquals((21..27).map(::day), week.state.await { it.today == day(22) }.days)
+        month.state.await { it.today == day(22) }
+    }
+
     // ---- Session ----
 
     @Test

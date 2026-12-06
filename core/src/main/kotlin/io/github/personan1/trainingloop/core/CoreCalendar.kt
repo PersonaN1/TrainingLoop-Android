@@ -56,8 +56,28 @@ data class CoreCalendar(
     fun isSame(unit: Unit, a: Instant, b: Instant): Boolean = interval(unit, a) == interval(unit, b)
 
     companion object {
-        /** `Calendar.current`: the device's zone and the first weekday of [locale]. */
+        /**
+         * `Calendar.current`: the device's zone and the first weekday of [locale]. Swift takes the first weekday
+         * from the Region setting, not the app's language: on Android pass the system region locale (the app's
+         * `CoreCalendar.device()`), since `Locale.getDefault()` there is the per-app language.
+         */
         fun current(locale: Locale = Locale.getDefault()): CoreCalendar =
-            CoreCalendar(ZoneId.systemDefault(), WeekFields.of(locale).firstDayOfWeek)
+            CoreCalendar(ZoneId.systemDefault(), firstDayOfWeek(locale))
+
+        /**
+         * The first weekday of [locale]'s region: a Unicode `fw` extension first (Android 14 Regional preferences,
+         * e.g. `ru-RU-u-fw-sun`), else the region's own (`WeekFields`).
+         */
+        fun firstDayOfWeek(locale: Locale): DayOfWeek =
+            when (locale.getUnicodeLocaleType("fw")) {
+                "mon" -> DayOfWeek.MONDAY
+                "tue" -> DayOfWeek.TUESDAY
+                "wed" -> DayOfWeek.WEDNESDAY
+                "thu" -> DayOfWeek.THURSDAY
+                "fri" -> DayOfWeek.FRIDAY
+                "sat" -> DayOfWeek.SATURDAY
+                "sun" -> DayOfWeek.SUNDAY
+                else -> WeekFields.of(locale).firstDayOfWeek
+            }
     }
 }

@@ -41,6 +41,9 @@ class AppContainer(context: Context, val scope: CoroutineScope) {
     val templates = TemplateRepository(database)
     val sessions = SessionRepository(database)
 
+    /** Today, the time zone and the first weekday, for the screens that show them; started by the `Application`. */
+    val dayClock = DayClock()
+
     private val seeder = Seeder(database, appContext.settingsDataStore, currentLanguage = { appContext.contentLanguage() })
 
     /**

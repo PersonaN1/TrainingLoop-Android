@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.personan1.trainingloop.R
 import io.github.personan1.trainingloop.core.CalendarDay
 import io.github.personan1.trainingloop.core.CoreCalendar
+import io.github.personan1.trainingloop.data.device
 import io.github.personan1.trainingloop.ui.common.appViewModel
 import io.github.personan1.trainingloop.ui.common.uiResources
 import io.github.personan1.trainingloop.ui.components.GroupedRow
@@ -94,7 +95,7 @@ fun CalendarScreen(
     dayRequest: CalendarDayRequest? = null,
 ) {
     val tips = rememberTips()
-    val vm = appViewModel(key = "calendar") { c -> CalendarViewModel(ScheduleStore(c.database)) }
+    val vm = appViewModel(key = "calendar") { c -> CalendarViewModel(ScheduleStore(c.database), dayChanges = c.dayClock.day) }
     val state by vm.state.collectAsStateWithLifecycle()
     val starter = rememberSessionStarter()
     var showsLegend by rememberSaveable { mutableStateOf(false) }
@@ -207,7 +208,7 @@ private fun MonthGrid(
     onSwipe: (Int) -> Unit,
 ) {
     val resources = uiResources()
-    val calendar = snapshot?.calendar ?: CoreCalendar.current()
+    val calendar = snapshot?.calendar ?: CoreCalendar.device()
     val cells = monthCells(month, calendar)
     val threshold = with(LocalDensity.current) { 30.dp.toPx() }
     val currentOnSwipe by rememberUpdatedState(onSwipe)

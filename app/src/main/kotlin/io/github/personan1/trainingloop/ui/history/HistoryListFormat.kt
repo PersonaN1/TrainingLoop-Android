@@ -12,6 +12,7 @@ import io.github.personan1.trainingloop.ui.common.locale
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -35,9 +36,11 @@ class HistoryListFormat(private val resources: Resources, private val zone: Zone
         time.format(row.startedAt.atZone(zone)) + " · " + duration(row.durationSeconds) + " · " + volume(row.volumeKg, unit)
 
     /** "Today", "Yesterday", "Wednesday, 14 October" ([HistoryFormat.day]). */
-    fun day(date: Instant, now: Instant = Instant.now()): String {
+    fun day(date: Instant, now: Instant = Instant.now()): String = day(date, now.atZone(zone).toLocalDate())
+
+    /** [day] against [today], the date in this format's zone (`HistoryListState.today`). */
+    fun day(date: Instant, today: LocalDate): String {
         val day = date.atZone(zone).toLocalDate()
-        val today = now.atZone(zone).toLocalDate()
         if (day == today) return resources.getString(R.string.history_today)
         if (day == today.minusDays(1)) return resources.getString(R.string.history_yesterday)
         val format = if (day.year == today.year) dayThisYear else dayOtherYear

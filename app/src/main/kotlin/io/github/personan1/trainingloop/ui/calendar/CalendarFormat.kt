@@ -7,6 +7,7 @@ import io.github.personan1.trainingloop.core.CalendarDay
 import io.github.personan1.trainingloop.core.CoreCalendar
 import io.github.personan1.trainingloop.core.DayMark
 import io.github.personan1.trainingloop.core.SessionStatus
+import io.github.personan1.trainingloop.data.device
 import io.github.personan1.trainingloop.ui.common.locale
 import io.github.personan1.trainingloop.ui.history.HistoryFormat
 import io.github.personan1.trainingloop.ui.history.capitalizedFirst
@@ -20,7 +21,7 @@ import java.time.format.TextStyle
 /** Texts of the calendar (iOS `CalendarFormat`, `WeekdaySymbols`, `DayMark.accessibilityText`). */
 object CalendarFormat {
     /** "Fri, 11 Dec". */
-    fun day(resources: Resources, day: CalendarDay, calendar: CoreCalendar = CoreCalendar.current()): String =
+    fun day(resources: Resources, day: CalendarDay, calendar: CoreCalendar = CoreCalendar.device()): String =
         HistoryFormat.calendarDay(resources, day, calendar)
 
     /** Non-breaking spaces, so "Fri, 4 Dec" never wraps in the middle of a sentence. */
@@ -40,7 +41,7 @@ object CalendarFormat {
     fun header(
         resources: Resources,
         day: CalendarDay,
-        calendar: CoreCalendar = CoreCalendar.current(),
+        calendar: CoreCalendar = CoreCalendar.device(),
         now: Instant = Instant.now(),
     ): String = HistoryFormat.day(resources, day.date(calendar), now, calendar.zone)
 
@@ -52,15 +53,15 @@ object CalendarFormat {
     }
 
     /** "Wednesday, 14 October 2026": a day for TalkBack. */
-    fun fullDate(resources: Resources, day: CalendarDay, calendar: CoreCalendar = CoreCalendar.current()): String =
+    fun fullDate(resources: Resources, day: CalendarDay, calendar: CoreCalendar = CoreCalendar.device()): String =
         HistoryFormat.fullDate(resources, day.date(calendar), calendar.zone)
 
     /** "Thursday" / "четверг" (Swift `.weekday(.wide)`). */
-    fun weekdayName(resources: Resources, day: CalendarDay, calendar: CoreCalendar = CoreCalendar.current()): String =
+    fun weekdayName(resources: Resources, day: CalendarDay, calendar: CoreCalendar = CoreCalendar.device()): String =
         day.weekday(calendar).getDisplayName(TextStyle.FULL, resources.locale)
 
     /** "Mo Tu …" ("Mon", "Пн"), starting on the locale's first day of the week. */
-    fun weekdaySymbols(resources: Resources, calendar: CoreCalendar = CoreCalendar.current()): List<String> =
+    fun weekdaySymbols(resources: Resources, calendar: CoreCalendar = CoreCalendar.device()): List<String> =
         calendar.orderedWeekdays().map { shortWeekday(resources, it) }
 
     fun shortWeekday(resources: Resources, weekday: DayOfWeek): String =
@@ -74,7 +75,7 @@ object CalendarFormat {
         resources: Resources,
         status: SessionStatus,
         workoutDay: CalendarDay?,
-        calendar: CoreCalendar = CoreCalendar.current(),
+        calendar: CoreCalendar = CoreCalendar.device(),
     ): String? = when (status) {
         SessionStatus.Planned -> null
         SessionStatus.Conducted -> resources.getString(R.string.calendar_status_done)
@@ -96,7 +97,7 @@ object CalendarFormat {
     }
 
     /** "Wednesday, 14 October 2026, planned": a day cell for TalkBack. */
-    fun dayDescription(resources: Resources, day: CalendarDay, mark: DayMark?, calendar: CoreCalendar = CoreCalendar.current()): String {
+    fun dayDescription(resources: Resources, day: CalendarDay, mark: DayMark?, calendar: CoreCalendar = CoreCalendar.device()): String {
         val date = fullDate(resources, day, calendar)
         val text = mark(resources, mark) ?: return date
         return "$date, $text"

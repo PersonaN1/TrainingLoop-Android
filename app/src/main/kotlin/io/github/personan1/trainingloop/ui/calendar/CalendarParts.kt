@@ -59,6 +59,7 @@ import io.github.personan1.trainingloop.core.DayMark
 import io.github.personan1.trainingloop.core.SessionStatus
 import io.github.personan1.trainingloop.data.SessionEntity
 import io.github.personan1.trainingloop.data.WorkoutEntity
+import io.github.personan1.trainingloop.data.device
 import io.github.personan1.trainingloop.ui.LocalAppContainer
 import io.github.personan1.trainingloop.ui.common.integerText
 import io.github.personan1.trainingloop.ui.common.rememberWorkoutStarter
@@ -124,7 +125,7 @@ fun DayCell(
     mark: DayMark?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    calendar: CoreCalendar = CoreCalendar.current(),
+    calendar: CoreCalendar = CoreCalendar.device(),
     actions: List<CustomAccessibilityAction> = emptyList(),
 ) {
     val resources = uiResources()

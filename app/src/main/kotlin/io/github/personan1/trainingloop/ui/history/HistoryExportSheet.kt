@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import io.github.personan1.trainingloop.R
 import io.github.personan1.trainingloop.core.CoreCalendar
 import io.github.personan1.trainingloop.core.WeightUnit
+import io.github.personan1.trainingloop.data.device
 import io.github.personan1.trainingloop.ui.common.ExerciseLookup
 import io.github.personan1.trainingloop.ui.common.integerText
 import io.github.personan1.trainingloop.ui.common.uiResources
@@ -71,7 +72,7 @@ internal fun HistoryExportSheet(vm: HistoryViewModel, lookup: ExerciseLookup, un
     // The count comes first and quickly (iOS `chosen.count`); the text, null while being made, only holds Share.
     var count by remember { mutableStateOf<Int?>(null) }
     var text by remember { mutableStateOf<String?>(null) }
-    val calendar = remember { CoreCalendar.current() }
+    val calendar = remember { CoreCalendar.device() }
     val interval = remember(period, from, to) { exportInterval(period, from, to, Instant.now(), calendar) }
 
     LaunchedEffect(interval) {
