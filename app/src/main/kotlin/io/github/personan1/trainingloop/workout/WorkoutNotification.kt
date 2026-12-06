@@ -45,7 +45,42 @@ class WorkoutNotification(private val context: Context) {
             description = context.getString(R.string.workout_notif_channel_description)
             setShowBadge(false)
         }
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        // "Rest is over" (RestOverNotice): it must be heard, so the default sound and a heads-up; the ringer mode
+        // and Do Not Disturb decide whether it sounds or vibrates.
+        val restOver = NotificationChannel(
+            REST_OVER_CHANNEL_ID,
+            context.getString(R.string.workout_rest_over_channel_name),
+            NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            description = context.getString(R.string.workout_rest_over_channel_description)
+            setShowBadge(false)
+        }
+        context.getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(channel, restOver))
+    }
+
+    /**
+     * "Rest is over" / "Time is up" with [next] as its text ([RestOverNotice]); [silent] when all the signals are
+     * off (iOS: no sound then). A tap opens the workout.
+     */
+    fun buildRestOver(kind: RestOverNotice.Kind, next: String?, silent: Boolean): Notification {
+        val title = when (kind) {
+            RestOverNotice.Kind.RestOver -> R.string.workout_audio_rest_over
+            RestOverNotice.Kind.TimeUp -> R.string.workout_audio_time_up
+        }
+        val builder = Notification.Builder(context, REST_OVER_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_workout)
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setContentTitle(context.getString(title))
+            .setColor(REST_COLOR)
+            .setAutoCancel(true)
+            .setLocalOnly(true)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setContentIntent(openAppIntent())
+        if (next != null) builder.setContentText(next)
+        // A child of a group that alerts only for its summary: shown, but without sound or vibration (what
+        // NotificationCompat's setSilent does on every API).
+        if (silent) builder.setGroup(SILENT_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
+        return builder.build()
     }
 
     /**
@@ -147,8 +182,8 @@ class WorkoutNotification(private val context: Context) {
         return context.getString(R.string.workout_notif_position, name, state.setNumber, state.setCount)
     }
 
-    /** "Next: Squat, set 2 · 60 kg × 8". */
-    private fun nextText(state: WorkoutActivityAttributes.ContentState): String {
+    /** "Next: Squat, set 2 · 60 kg × 8"; "All sets are done" when none is left. */
+    fun nextText(state: WorkoutActivityAttributes.ContentState): String {
         val name = state.exerciseName ?: return context.getString(R.string.workout_notif_all_done)
         val next = context.getString(R.string.workout_notif_next, name, state.setNumber)
         return if (state.plan.isEmpty()) next else "$next · ${state.plan}"
@@ -191,6 +226,16 @@ class WorkoutNotification(private val context: Context) {
     companion object {
         const val CHANNEL_ID = "workout"
         const val NOTIFICATION_ID = 1
+
+        /** The channel and the id of "Rest is over" ([RestOverNotice], [buildRestOver]). */
+        const val REST_OVER_CHANNEL_ID = "rest_over"
+        const val REST_OVER_NOTIFICATION_ID = 2
+        private const val SILENT_GROUP = "rest_over_silent"
+
+        /** Takes "Rest is over" away: the app is in front again (iOS `clearDelivered`). */
+        fun cancelRestOver(context: Context) {
+            context.getSystemService(NotificationManager::class.java)?.cancel(REST_OVER_NOTIFICATION_ID)
+        }
 
         /** Boolean extra of the tap on the notification: the app opens the workout screen (`setPresented(true)`). */
         const val EXTRA_OPEN_WORKOUT = "io.github.personan1.trainingloop.extra.OPEN_WORKOUT"

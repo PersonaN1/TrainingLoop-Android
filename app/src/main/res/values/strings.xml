@@ -23,14 +23,16 @@
     <string name="workout_free_name">Free Workout</string>
     <string name="workout_unknown_exercise">Exercise</string>
     <string name="workout_superset_next">Superset · next %1$s</string>
-    <string name="workout_split_plan">L %1$s · R %2$s</string>
-    <string name="workout_seconds">%1$d s</string>
-    <string name="workout_weight_kg">%1$s kg</string>
-    <string name="workout_weight_lb">%1$s lb</string>
+    <string name="workout_split_plan">L\u00A0%1$s · R\u00A0%2$s</string>
+    <string name="workout_seconds">%1$d\u00A0s</string>
+    <string name="workout_weight_kg">%1$s\u00A0kg</string>
+    <string name="workout_weight_lb">%1$s\u00A0lb</string>
 
     <!-- Workout notification (iOS Live Activity) -->
     <string name="workout_notif_channel_name">Workout</string>
     <string name="workout_notif_channel_description">The workout in progress: the rest countdown, the set timer and the next set</string>
+    <string name="workout_rest_over_channel_name">Rest is over</string>
+    <string name="workout_rest_over_channel_description">The end of a rest or a set timer, when the app can\'t play it itself: sounds and voice off, or Silent Mode followed</string>
     <string name="workout_notif_placeholder">Workout in progress</string>
     <string name="workout_notif_rest">Rest</string>
     <string name="workout_notif_rest_paused">Rest · Paused · %1$s</string>

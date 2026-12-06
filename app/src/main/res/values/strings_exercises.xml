@@ -67,7 +67,7 @@
     <string name="exercises_editor_note">Note</string>
     <string name="exercises_editor_muscles">Target Muscles</string>
     <string name="exercises_editor_both_sides">Left and Right</string>
-    <string name="exercises_editor_both_sides_hint">Two dumbbells or one arm at a time: a set counts for each side. When the sides differ, swipe the set right or hold it to split it into L and R.</string>
+    <string name="exercises_editor_both_sides_hint">Two dumbbells or one arm at a time: a set counts for each side. When the sides differ, touch and hold the set to split it into L and R.</string>
     <string name="exercises_editor_builtin_type_hint">Types: for reps, for time, reps and time. A built-in exercise\'s type can\'t change.</string>
     <!-- Tips (iOS Tips.swift) -->
     <string name="exercises_tip_stats_title">Progress of an exercise</string>

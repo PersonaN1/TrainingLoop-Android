@@ -43,10 +43,12 @@ class TestWorkoutHostApplication : Application(), WorkoutServiceHost {
     val settings = MutableStateFlow(AppSettingsValues())
     val player = RecordingPlayer()
     var playerOverride: WorkoutSignalPlayer? = null
+    var inForeground = false
 
     override val workoutController: WorkoutController get() = fixture.controller
     override val workoutSettings get() = settings
     override val workoutClock: WorkoutClock get() = fixture.clock
+    override val isAppInForeground: Boolean get() = inForeground
 
     override fun createWorkoutSignalPlayer(context: Context): WorkoutSignalPlayer = playerOverride ?: player
 }
@@ -380,6 +382,69 @@ class WorkoutServiceTest {
         assertEquals(Notification.VISIBILITY_PUBLIC, shown().visibility)
         app.settings.value = AppSettingsValues(showOnLockScreen = false)
         assertEquals(Notification.VISIBILITY_SECRET, shown().visibility)
+    }
+
+    private fun restOver(): Notification? = notifications.getNotification(WorkoutNotification.REST_OVER_NOTIFICATION_ID)
+
+    @Test
+    fun withSoundsOffTheEndOfARestComesAsANotification() = runTest {
+        val f = fixture()
+        val service = f.startSquats()
+        app.settings.value = AppSettingsValues(soundSet = null)
+        service.command(WorkoutService.ACTION_COMPLETE_SET)
+        assertNull(restOver())
+
+        advanceSeconds(90)
+        val posted = assertNotNull(restOver())
+        assertEquals(WorkoutNotification.REST_OVER_CHANNEL_ID, posted.channelId)
+        assertEquals("Rest is over", posted.title)
+        assertEquals("Next: Squat, set 2 · 60\u00A0kg\u00A0×\u00A05", posted.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString())
+        // Vibration is on: the system's ringer mode decides, not a silent group.
+        assertNull(posted.group)
+
+        // The next rest takes it away.
+        service.command(WorkoutService.ACTION_COMPLETE_SET)
+        assertNull(restOver())
+    }
+
+    @Test
+    fun withSilentModeFollowedTheEndOfARestComesAsANotificationUntilTheWorkoutEnds() = runTest {
+        val f = fixture()
+        val service = f.startSquats()
+        app.settings.value = AppSettingsValues(ignoreSilentMode = false)
+        service.command(WorkoutService.ACTION_COMPLETE_SET)
+        advanceSeconds(90)
+        assertNotNull(restOver())
+        f.controller.discard()
+        assertNull(restOver())
+    }
+
+    @Test
+    fun noRestOverNotificationWhenTheAppSignalsItselfOrIsInFront() = runTest {
+        val f = fixture()
+        val service = f.startSquats()
+        service.command(WorkoutService.ACTION_COMPLETE_SET)
+        advanceSeconds(90)
+        assertEquals(WorkoutSignal.RestEnded, app.player.played.last())
+        assertNull(restOver())
+
+        app.settings.value = AppSettingsValues(soundSet = null)
+        app.inForeground = true
+        service.command(WorkoutService.ACTION_COMPLETE_SET)
+        advanceSeconds(90)
+        assertEquals(WorkoutSignal.RestEnded, app.player.played.last())
+        assertNull(restOver())
+    }
+
+    @Test
+    fun aSkippedRestPostsNothing() = runTest {
+        val f = fixture()
+        val service = f.startSquats()
+        app.settings.value = AppSettingsValues(soundSet = null)
+        service.command(WorkoutService.ACTION_COMPLETE_SET)
+        service.command(WorkoutService.ACTION_SKIP_REST)
+        advanceSeconds(90)
+        assertNull(restOver())
     }
 
     @Test

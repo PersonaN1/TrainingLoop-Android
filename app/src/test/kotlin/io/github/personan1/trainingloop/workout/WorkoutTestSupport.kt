@@ -76,7 +76,7 @@ class RecordingEffects(private val clock: WorkoutClock) : WorkoutEffects {
     fun clear() = signals.clear()
 }
 
-/** English texts without resources, numbers in the US format. */
+/** English texts without resources, numbers in the US format, non-breaking spaces as in the resources. */
 object FakeTexts : WorkoutTexts {
     override fun freeWorkoutName() = "Free Workout"
 
@@ -84,12 +84,12 @@ object FakeTexts : WorkoutTexts {
 
     override fun supersetNext(exerciseName: String) = "Superset · next $exerciseName"
 
-    override fun splitPlan(left: String, right: String) = "L $left · R $right"
+    override fun splitPlan(left: String, right: String) = "L\u00A0$left · R\u00A0$right"
 
-    override fun seconds(seconds: Int) = "$seconds s"
+    override fun seconds(seconds: Int) = "$seconds\u00A0s"
 
     override fun weight(kilograms: Double, unit: WeightUnit): String =
-        formatWeightNumber(unit.fromKilograms(kilograms), Locale.US) + if (unit == WeightUnit.Kg) " kg" else " lb"
+        formatWeightNumber(unit.fromKilograms(kilograms), Locale.US) + if (unit == WeightUnit.Kg) "\u00A0kg" else "\u00A0lb"
 }
 
 /**

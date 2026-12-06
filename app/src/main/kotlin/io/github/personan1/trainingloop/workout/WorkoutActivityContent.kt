@@ -78,7 +78,10 @@ internal class WorkoutActivityContent(private val texts: WorkoutTexts) {
         )
     }
 
-    /** "62.5 kg × 8", "× 12", "45 s"; "L 14 kg × 10 · R 12 kg × 9" for a split set (D23). */
+    /**
+     * "62.5 kg × 8", "× 12", "45 s"; "L 14 kg × 10 · R 12 kg × 9" for a split set (D23). The spaces inside a side
+     * are non-breaking (here and in [WorkoutTexts]' strings).
+     */
     fun planText(value: PlannedSet, weighted: Boolean, unit: WeightUnit): String {
         val sides = value.sides
         if (!value.isSplit) return sideText(value.left, weighted, unit)
@@ -93,6 +96,11 @@ internal class WorkoutActivityContent(private val texts: WorkoutTexts) {
             return if (weighted && weight != null) "${texts.weight(weight, unit)} · $time" else time
         }
         val reps = value.reps ?: return weight?.let { texts.weight(it, unit) } ?: ""
-        return if (weighted && weight != null) "${texts.weight(weight, unit)} × $reps" else "× $reps"
+        // Non-breaking: the notification wraps a long "Next: …" line at " · ", never inside "82,5 kg × 8".
+        return if (weighted && weight != null) "${texts.weight(weight, unit)}$NBSP×$NBSP$reps" else "×$NBSP$reps"
+    }
+
+    private companion object {
+        const val NBSP = '\u00A0'
     }
 }
