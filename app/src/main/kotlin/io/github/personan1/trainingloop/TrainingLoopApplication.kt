@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import io.github.personan1.trainingloop.data.AppContainer
 import io.github.personan1.trainingloop.data.AppSettingsValues
 import io.github.personan1.trainingloop.data.contentLanguage
+import io.github.personan1.trainingloop.data.installRegionLocale
 import io.github.personan1.trainingloop.workout.WorkoutController
 import io.github.personan1.trainingloop.workout.WorkoutServiceHost
 import io.github.personan1.trainingloop.workout.WorkoutSignalPlayer
@@ -29,7 +30,11 @@ class TrainingLoopApplication : Application(), WorkoutServiceHost {
 
     override fun onCreate() {
         super.onCreate()
+        // Before the container: its day clock reads the first weekday of the system region at once.
+        installRegionLocale(this)
         container = AppContainer(this, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        // A new day, time zone or region while the process lives: the screens that show today follow it.
+        container.dayClock.start(this, container.scope)
         // A workout in progress when the process was killed comes back at launch: its timers and the service (D19).
         MainScope().launch { container.workout.restore() }
     }
@@ -41,5 +46,7 @@ class TrainingLoopApplication : Application(), WorkoutServiceHost {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         container.onLanguageChanged(contentLanguage(newConfig))
+        // A region change can move the first weekday.
+        container.dayClock.refresh()
     }
 }

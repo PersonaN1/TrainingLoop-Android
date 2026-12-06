@@ -47,6 +47,7 @@ import io.github.personan1.trainingloop.R
 import io.github.personan1.trainingloop.core.CalendarDay
 import io.github.personan1.trainingloop.core.CoreCalendar
 import io.github.personan1.trainingloop.core.Schedule
+import io.github.personan1.trainingloop.data.device
 import io.github.personan1.trainingloop.ui.common.appViewModel
 import io.github.personan1.trainingloop.ui.common.integerText
 import io.github.personan1.trainingloop.ui.common.uiResources
@@ -115,7 +116,7 @@ fun SessionEditorScreen(day: CalendarDay, onClose: () -> Unit) {
 private fun EditorForm(state: SessionEditorState, vm: SessionEditorViewModel, padding: PaddingValues) {
     val resources = uiResources()
     val draft = state.draft
-    val calendar = CoreCalendar.current()
+    val calendar = CoreCalendar.device()
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(

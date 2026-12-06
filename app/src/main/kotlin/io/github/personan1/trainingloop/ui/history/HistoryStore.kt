@@ -1,6 +1,7 @@
 package io.github.personan1.trainingloop.ui.history
 
 import androidx.compose.runtime.Immutable
+import androidx.room.withTransaction
 import io.github.personan1.trainingloop.core.TextExport
 import io.github.personan1.trainingloop.data.EntrySummary
 import io.github.personan1.trainingloop.data.MAX_BOUND_IDS
@@ -69,9 +70,12 @@ class HistoryStore(
 ) {
     private val workouts = database.workoutDao()
 
-    /** Emits once at once and after every change to workouts, their entries or sets. */
+    /**
+     * Emits once at once and after every change to workouts, their entries or sets, or to exercises: the summary
+     * counts sets by the exercises' current groups and muscles (iOS: every save bumps `revision`).
+     */
     fun changes(): Flow<Unit> =
-        database.invalidationTracker.createFlow(WORKOUT, ENTRY, SET).map { }
+        database.invalidationTracker.createFlow(WORKOUT, ENTRY, SET, EXERCISE).map { }
 
     /**
      * Which of the workout tables changed: all of them at once, then the ones each write touched. The list needs
@@ -151,6 +155,24 @@ class HistoryStore(
 
     suspend fun count(): Int = withContext(io) { workouts.finishedCount() }
 
+    /** [count] with the deletes it already includes: of the IDs [pending] gave, the ones that are [gone]. */
+    data class CountRead(val count: Int, val gone: Set<UUID>)
+
+    /**
+     * [count] and which of the [pending] IDs (deletes from the list not known to be written) are gone, read in one
+     * transaction: no delete can land between the two, so a count that already lacks a workout always names it in
+     * [CountRead.gone]. [pending] is read inside the transaction too: a delete adds its IDs before it writes.
+     */
+    suspend fun countWithPending(pending: () -> Set<UUID>): CountRead = withContext(io) {
+        database.withTransaction {
+            val asked = pending()
+            val count = workouts.finishedCount()
+            val present = HashSet<UUID>()
+            for (chunk in asked.chunked(MAX_BOUND_IDS)) present.addAll(workouts.existingIds(chunk))
+            CountRead(count, asked - present)
+        }
+    }
+
     /** Finished workouts started in `[from, to)`, oldest first; light rows for counting. */
     suspend fun between(from: Instant, to: Instant): List<WorkoutEntity> = withContext(io) { workouts.finishedBetween(from, to) }
 
@@ -171,5 +193,6 @@ class HistoryStore(
         const val WORKOUT = "workout"
         const val ENTRY = "workout_entry"
         const val SET = "workout_set"
+        const val EXERCISE = "exercise"
     }
 }

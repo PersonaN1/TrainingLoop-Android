@@ -178,7 +178,13 @@ private fun WorkoutContent(
     }
 
     val focusManager = LocalFocusManager.current
+    // Hidden only while a Comment is being typed (iOS `commentFocused`); a value field keeps the panel.
+    val panelShown = ui.commentFocused == null && (state.setTimer != null || state.rest != null)
     Scaffold(
+        // The keyboard shortens the whole screen, so the list ends at its top and the panel sits on it. A focused
+        // field is then brought into view above the keyboard: an inset on the list alone (as content padding)
+        // still counts as "in view" for the list.
+        modifier = Modifier.imePadding(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             val now by rememberNow()
@@ -214,9 +220,7 @@ private fun WorkoutContent(
             )
         },
         bottomBar = {
-            // Hidden only while a Comment is being typed (iOS `commentFocused`); a value field keeps the panel,
-            // which then sits above the keyboard.
-            if (ui.commentFocused == null) Box(Modifier.imePadding()) {
+            if (panelShown) {
                 val timer = state.setTimer
                 val rest = state.rest
                 when {
@@ -238,14 +242,17 @@ private fun WorkoutContent(
             modifier = Modifier
                 .fillMaxSize()
                 .consumeWindowInsets(padding)
-                .imePadding()
+                // The panel's height ends the list instead of padding its content, so a focused field (and the
+                // next set) is brought into view above the panel, not behind it. Without the panel the bottom is
+                // the navigation bar, which the content scrolls under.
+                .padding(bottom = if (panelShown) padding.calculateBottomPadding() else 0.dp)
                 .onGloballyPositioned { nextScroll.list = it }
                 .hideKeyboardOnScroll(),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
                 top = padding.calculateTopPadding() + 4.dp,
-                bottom = padding.calculateBottomPadding() + 24.dp,
+                bottom = (if (panelShown) 0.dp else padding.calculateBottomPadding()) + 24.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {

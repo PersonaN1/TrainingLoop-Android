@@ -249,6 +249,10 @@ abstract class WorkoutDao {
     @Query("SELECT id FROM workout WHERE isActive = 0")
     abstract suspend fun finishedIds(): List<UUID>
 
+    /** Which of [ids] are still in the database (History: deletes from the list that are not written yet). */
+    @Query("SELECT id FROM workout WHERE id IN (:ids)")
+    abstract suspend fun existingIds(ids: Collection<UUID>): List<UUID>
+
     /** Entry columns only (no sets) for history rows, in entry order per workout. */
     @Query("SELECT workoutId, exerciseID, recordCount FROM workout_entry WHERE workoutId IN (:ids) ORDER BY workoutId, `order`")
     abstract suspend fun entrySummaries(ids: List<UUID>): List<EntrySummary>

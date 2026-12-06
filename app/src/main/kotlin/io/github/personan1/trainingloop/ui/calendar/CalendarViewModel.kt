@@ -4,11 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.personan1.trainingloop.core.CalendarDay
 import io.github.personan1.trainingloop.core.CoreCalendar
+import io.github.personan1.trainingloop.data.device
 import java.time.Instant
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
@@ -26,18 +29,22 @@ data class CalendarUiState(
 
 /**
  * The Calendar tab (iOS `CalendarView`, SPEC D26, DESIGN V16): the month with one dot per day, the selected day's
- * sessions and workouts below. [calendar] and [now] are read on every refresh, so a new day or time zone applies
- * when the screen comes back ([refresh]).
+ * sessions and workouts below. [calendar] and [now] are read for every snapshot, so a new day or time zone applies
+ * when [dayChanges] emits, the data changes, or the screen comes back ([refresh]).
  */
 class CalendarViewModel(
     store: ScheduleStore,
-    private val calendar: () -> CoreCalendar = { CoreCalendar.current() },
+    private val calendar: () -> CoreCalendar = { CoreCalendar.device() },
     private val now: () -> Instant = Instant::now,
+    /** Emits when the day, time zone or first weekday may have changed (`DayClock.day`). */
+    dayChanges: Flow<Any?> = flowOf(Unit),
 ) : ViewModel() {
-    private val today = MutableStateFlow(currentDay())
-    private val position = MutableStateFlow(today.value.let { it.firstOfMonth to it })
+    private val refreshes = MutableStateFlow(0)
+    private val position = MutableStateFlow(currentDay().let { it.firstOfMonth to it })
 
-    val state: StateFlow<CalendarUiState> = combine(position, store.snapshots(today, calendar)) { (month, selected), snapshot ->
+    private val ticks = combine(dayChanges, refreshes) { day, refresh -> day to refresh }
+
+    val state: StateFlow<CalendarUiState> = combine(position, store.snapshots(ticks, calendar, now)) { (month, selected), snapshot ->
         CalendarUiState(month, selected, snapshot)
     }.stateIn(
         viewModelScope,
@@ -48,9 +55,7 @@ class CalendarViewModel(
     private fun currentDay() = CalendarDay(now(), calendar())
 
     /** Back on screen: today may have changed. */
-    fun refresh() {
-        today.value = currentDay()
-    }
+    fun refresh() = refreshes.update { it + 1 }
 
     fun select(day: CalendarDay) = position.update { (month, _) -> month to day }
 
@@ -65,7 +70,7 @@ class CalendarViewModel(
     /** ‹ › or a swipe: the selection follows, today in the current month, else the 1st. */
     fun changeMonth(by: Int) {
         val current = currentDay()
-        today.value = current
+        refresh()
         position.update { (month, _) ->
             val next = month.addingMonths(by)
             next to if (current.firstOfMonth == next) current else next

@@ -64,7 +64,7 @@ import java.util.UUID
 @Composable
 fun SessionScreen(sessionId: UUID, onClose: () -> Unit) {
     val vm = appViewModel(key = "session-$sessionId") { c ->
-        SessionViewModel(sessionId, ScheduleStore(c.database), c.sessions, c.exercises)
+        SessionViewModel(sessionId, ScheduleStore(c.database), c.sessions, c.exercises, dayChanges = c.dayClock.day)
     }
     val state by vm.state.collectAsStateWithLifecycle()
     val starter = rememberSessionStarter()

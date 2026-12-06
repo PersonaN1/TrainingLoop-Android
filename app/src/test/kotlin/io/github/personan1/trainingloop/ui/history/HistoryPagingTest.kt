@@ -32,6 +32,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -221,6 +222,59 @@ class HistoryPagingTest {
         assertEquals(2, after.totalCount)
         assertFalse(after.hasMore)
         assertEquals(kept, after.ids.toSet())
+    }
+
+    /**
+     * The change tracker's read can run after the delete is written but before the delete's own read: the count it
+     * reads already lacks the workout, so the workout must leave pending with it, never be taken off twice.
+     */
+    @Test
+    fun theCountNeverDropsTwiceForOneDelete() = runBlocking {
+        val squat = h.exercise("Squat")
+        val ids = insert(5, squat.id)
+        val vm = history()
+        vm.list.await { it.loaded && it.totalCount == 5 }
+        val seen = java.util.Collections.synchronizedList(mutableListOf<Int>())
+        val watcher = launch(Dispatchers.Unconfined) { vm.list.collect { seen += it.totalCount } }
+        vm.delete(listOf(ids.first()))
+        vm.list.await { it.totalCount == 4 && !it.deleteInProgress }
+        watcher.cancel()
+        assertTrue(seen.all { it >= 4 }, "counts seen: $seen")
+    }
+
+    /** STAT-3, step by step: whichever read comes first, the count goes from N to N-1 once. */
+    @Test
+    fun aReadAfterTheDeleteIsWrittenTakesItOffTheCountOnce() {
+        val rows = List(5) { i -> HistoryRow(UUID.randomUUID(), "W$i", day(10 - i), 60, 0.0, 0, emptyList()) }
+        val doomed = setOf(rows[1].id)
+        val zone = ZoneOffset.UTC
+        val today = java.time.LocalDate.of(2026, 10, 20)
+        // Deleted here, not written yet: N-1 at once.
+        val before = HistoryWindow(loaded = true, totalCount = 5, rows = rows, pending = doomed)
+        assertEquals(4, before.shown(doomed, zone, today).totalCount)
+        // A read whose count was taken before the write still holds the workout as pending.
+        val early = HistoryWindow.read(rows, HistoryStore.CountRead(5, gone = emptySet()), before.pending)
+        assertEquals(4, early.shown(doomed, zone, today).totalCount)
+        // The change tracker's read: rows from just before the write, the count from after it.
+        val tracker = HistoryWindow.read(rows, HistoryStore.CountRead(4, gone = doomed), before.pending)
+        val shown = tracker.shown(doomed, zone, today)
+        assertEquals(4, shown.totalCount)
+        assertEquals(rows.map { it.id } - doomed, shown.ids)
+        assertFalse(shown.deleteInProgress)
+        // Then the delete's own read.
+        val own = HistoryWindow.read(rows - rows[1], HistoryStore.CountRead(4, gone = emptySet()), tracker.pending - doomed)
+        assertEquals(4, own.shown(doomed, zone, today).totalCount)
+    }
+
+    @Test
+    fun countWithPendingNamesTheDeletesItAlreadyLacks() = runBlocking {
+        val squat = h.exercise("Squat")
+        val (kept, gone) = insert(2, squat.id)
+        h.workouts.deleteWorkouts(listOf(gone))
+        val read = HistoryStore(h.db).countWithPending { setOf(kept, gone) }
+        assertEquals(1, read.count)
+        assertEquals(setOf(gone), read.gone)
+        assertEquals(emptySet(), HistoryStore(h.db).countWithPending { emptySet() }.gone)
     }
 
     @Test

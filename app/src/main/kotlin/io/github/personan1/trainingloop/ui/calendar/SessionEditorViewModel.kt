@@ -9,6 +9,7 @@ import io.github.personan1.trainingloop.core.Schedule
 import io.github.personan1.trainingloop.data.SessionRepository
 import io.github.personan1.trainingloop.data.TemplateEntity
 import io.github.personan1.trainingloop.data.TemplateRepository
+import io.github.personan1.trainingloop.data.device
 import java.time.DayOfWeek
 import java.time.Instant
 import java.util.UUID
@@ -73,7 +74,7 @@ class SessionEditorViewModel(
     day: CalendarDay,
     templates: TemplateRepository,
     private val sessions: SessionRepository,
-    private val calendar: () -> CoreCalendar = { CoreCalendar.current() },
+    private val calendar: () -> CoreCalendar = { CoreCalendar.device() },
     private val now: () -> Instant = Instant::now,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(SessionEditorState(SessionDraft(day = day)))

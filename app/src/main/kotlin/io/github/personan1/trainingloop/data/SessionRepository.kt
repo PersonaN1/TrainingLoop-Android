@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.Flow
  */
 class SessionRepository(
     private val database: TrainingLoopDatabase,
-    private val calendar: () -> CoreCalendar = { CoreCalendar.current() },
+    private val calendar: () -> CoreCalendar = { CoreCalendar.device() },
     private val now: () -> Instant = Instant::now,
     private val maxSessions: Int = Schedule.maxSessions,
 ) {
@@ -170,7 +170,7 @@ class SessionRepository(
 
     companion object {
         /** iOS `Session.date(ofMinute:)`: today at [minute] in [calendar], for a time picker. */
-        fun date(ofMinute: Int, calendar: CoreCalendar = CoreCalendar.current(), now: Instant = Instant.now()): Instant =
+        fun date(ofMinute: Int, calendar: CoreCalendar = CoreCalendar.device(), now: Instant = Instant.now()): Instant =
             calendar.startOfDay(now).atZone(calendar.zone).plusMinutes(ofMinute.toLong()).toInstant()
     }
 }

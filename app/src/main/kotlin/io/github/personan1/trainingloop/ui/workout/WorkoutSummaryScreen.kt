@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -113,6 +114,8 @@ fun WorkoutSummaryScreen() {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
+                    // The Scaffold's bottom inset is in [padding]: the keyboard's padding must not add it again.
+                    .consumeWindowInsets(padding)
                     .imePadding()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),

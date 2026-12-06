@@ -108,7 +108,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun HistoryScreen(navigator: AppNavigator, onAddRecord: () -> Unit) {
     val vm = appViewModel { c ->
-        HistoryViewModel(HistoryStore(c.database), c.history, c.workouts, c.exercises, c.settings.values)
+        HistoryViewModel(HistoryStore(c.database), c.history, c.workouts, c.exercises, c.settings.values, dayChanges = c.dayClock.day)
     }
     val mode by vm.mode.collectAsStateWithLifecycle()
     val list by vm.list.collectAsStateWithLifecycle()
@@ -247,8 +247,9 @@ private fun RecordsList(
     onLoadMore: () -> Unit,
 ) {
     val resources = uiResources()
-    // Built once for the list: formatters are slow to build, rows come and go on every fling.
-    val format = remember(resources, resources.configuration) { HistoryListFormat(resources) }
+    // Built once for the list: formatters are slow to build, rows come and go on every fling. In the zone the rows
+    // are grouped in, so a day title never names the day before or after its rows.
+    val format = remember(resources, resources.configuration, list.zone) { HistoryListFormat(resources, list.zone) }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     // One swipe and one long-press menu for the whole list, instead of their state in every row.
@@ -292,7 +293,7 @@ private fun RecordsList(
             }
             items(list.items, key = { it.key }, contentType = { it.contentType }) { item ->
                 when (item) {
-                    is HistoryItem.Day -> SectionTitle(remember(item.date, format) { format.day(item.date) })
+                    is HistoryItem.Day -> SectionTitle(remember(item.date, format, list.today) { format.day(item.date, list.today) })
                     is HistoryItem.Row -> {
                         val row = item.row
                         GroupedRow(first = item.first, last = item.last) {

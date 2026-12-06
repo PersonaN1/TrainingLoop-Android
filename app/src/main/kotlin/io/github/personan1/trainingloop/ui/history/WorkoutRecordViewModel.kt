@@ -12,6 +12,7 @@ import io.github.personan1.trainingloop.data.SessionEntity
 import io.github.personan1.trainingloop.data.SessionRepository
 import io.github.personan1.trainingloop.data.WorkoutRepository
 import io.github.personan1.trainingloop.data.WorkoutWithEntries
+import io.github.personan1.trainingloop.data.device
 import io.github.personan1.trainingloop.ui.common.ExerciseLookup
 import java.util.UUID
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -70,7 +71,7 @@ class WorkoutRecordViewModel(
     settings: Flow<AppSettingsValues>,
     /** A workout is running: "Repeat" is off then (the controller refuses a second one). */
     workoutRunning: Flow<Boolean>,
-    private val calendar: () -> CoreCalendar = { CoreCalendar.current() },
+    private val calendar: () -> CoreCalendar = { CoreCalendar.device() },
 ) : ViewModel() {
     /** Set once Delete is confirmed: the screen leaves and must not read the record again. */
     var deleted: Boolean = false
