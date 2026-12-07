@@ -71,7 +71,8 @@ class ExercisePickerViewModelTest {
         picker.toggle(a.id)
         picker.toggle(b.id)
         picker.toggle(a.id)
-        assertEquals(listOf(c.id, b.id), picker.state.first { it.picked.size == 2 }.picked)
+        // Wait for the exact pick: "two picked" also matches the intermediate [C, A].
+        picker.state.first { it.picked == listOf(c.id, b.id) }
     }
 
     @Test
