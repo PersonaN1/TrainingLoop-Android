@@ -70,7 +70,7 @@ Signing) are not used here.
    notification, set timer; finish and summary, History record and edit, exercise chart and records, Calendar
    session started and shown as done, Settings, process restart with a workout running), then upload.
 
-Current: `versionName` 1.3, `versionCode` 1 (first Android release; `versionName` follows iOS 1.3).
+Current: `versionName` 1.3.2, `versionCode` 3 (first Android release: 1.3, `versionCode` 1, following iOS 1.3).
 
 ## Permissions
 
