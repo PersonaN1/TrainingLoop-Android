@@ -189,6 +189,10 @@ private fun DisplayGroup(settings: AppSettingsValues, viewModel: SettingsViewMod
             value = stringResource(settings.theme.label),
             onClick = { picking = true },
         )
+        if (hasLanguageRow) {
+            RowDivider()
+            LanguageRow()
+        }
         RowDivider()
         SwitchRow(stringResource(R.string.settings_week_on_workouts), settings.showWeekOnWorkouts, viewModel::setShowWeekOnWorkouts)
     }
