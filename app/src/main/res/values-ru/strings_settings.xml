@@ -25,6 +25,8 @@
     <string name="settings_show_on_lock_screen">Показывать на экране блокировки</string>
     <string name="settings_keep_screen_on">Не гасить экран</string>
     <string name="settings_theme">Тема</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_language_name">Русский</string>
     <string name="settings_theme_system">Системная</string>
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>

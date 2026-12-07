@@ -108,8 +108,11 @@ fun ValueRow(title: String, value: String?, onClick: () -> Unit) {
 
 /** A row that leaves the app, to a browser or another app. */
 @Composable
-fun LinkRow(title: String, onClick: () -> Unit) {
+fun LinkRow(title: String, value: String? = null, onClick: () -> Unit) {
     SettingsRow(title, Modifier.clickable(role = Role.Button, onClick = onClick)) {
+        if (value != null) {
+            Text(value, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Icon(
             Icons.AutoMirrored.Filled.OpenInNew,
             contentDescription = null,
